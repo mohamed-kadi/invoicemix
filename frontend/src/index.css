@@ -4,10 +4,45 @@
 
 :root {
   color-scheme: light;
+  --background: 214 33% 98%;
+  --foreground: 224 38% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 38% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 224 38% 12%;
+  --primary: 223 78% 55%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 30% 95%;
+  --secondary-foreground: 224 38% 18%;
+  --muted: 210 28% 93%;
+  --muted-foreground: 216 17% 43%;
+  --accent: 160 70% 94%;
+  --accent-foreground: 160 76% 18%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214 28% 88%;
+  --input: 214 28% 88%;
+  --ring: 223 78% 55%;
+  --radius: 1rem;
 }
 
 @layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
   body {
-    @apply bg-slate-100 text-slate-800 antialiased min-h-screen;
+    @apply min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] antialiased;
+    background-image:
+      radial-gradient(circle at top, rgba(37, 99, 235, 0.1), transparent 32%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.96));
+  }
+
+  #root {
+    @apply min-h-screen;
   }
 }

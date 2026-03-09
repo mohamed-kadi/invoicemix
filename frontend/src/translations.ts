@@ -11,7 +11,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
     },
     languages: { en: "English", fr: "Français", ar: "العربية" },
     header: {
-      tagline: "Discover the perfect combination of invoices to hit your target",
+      tagline: "Find the invoice mix that matches your target",
       description:
         "Upload a spreadsheet or enter invoice details manually. InvoiceMix calculates every unique combination that matches your goal without reusing the same invoice twice.",
       carousel: [
@@ -178,8 +178,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
     },
     languages: { en: "English", fr: "Français", ar: "العربية" },
     header: {
-      tagline:
-        "Découvrez la combinaison idéale de factures pour atteindre votre objectif",
+      tagline: "Trouvez la combinaison de factures qui atteint votre objectif",
       description:
         "Téléversez une feuille de calcul ou saisissez vos factures manuellement. InvoiceMix calcule chaque combinaison unique qui correspond à votre cible sans réutiliser la même facture.",
       carousel: [
@@ -356,7 +355,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
     },
     languages: { en: "English", fr: "Français", ar: "العربية" },
     header: {
-      tagline: "اكتشف التركيبة المثالية من الفواتير للوصول إلى هدفك",
+      tagline: "اعثر على تركيبة الفواتير التي تطابق هدفك",
       description:
         "حمّل ملف إكسل أو أدخل تفاصيل الفواتير يدوياً. يقوم InvoiceMix بحساب جميع التركيبات الفريدة التي تطابق هدفك من دون إعادة استخدام نفس الفاتورة.",
       carousel: [

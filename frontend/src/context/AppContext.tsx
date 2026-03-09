@@ -14,6 +14,7 @@ import type {
   Language,
   SavedScenario,
   LastRequest,
+  RequestSource,
   Translation,
 } from "../types";
 
@@ -26,8 +27,8 @@ type AppContextValue = {
   setSavedScenarios: (next: SavedScenario[]) => void;
   lastRequest: LastRequest | null;
   setLastRequest: (request: LastRequest | null) => void;
-  lastRequestSource: "manual" | "excel" | null;
-  setLastRequestSource: (source: "manual" | "excel" | null) => void;
+  lastRequestSource: RequestSource | null;
+  setLastRequestSource: (source: RequestSource | null) => void;
 };
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
@@ -73,9 +74,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     loadScenarios
   );
   const [lastRequest, setLastRequest] = useState<LastRequest | null>(null);
-  const [lastRequestSource, setLastRequestSource] = useState<
-    "manual" | "excel" | null
-  >(null);
+  const [lastRequestSource, setLastRequestSource] = useState<RequestSource | null>(
+    null
+  );
 
   const translationBundle = useMemo(() => translations[language], [language]);
 

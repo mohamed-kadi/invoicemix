@@ -128,10 +128,25 @@ export type InvoiceFormEntry = {
   amount: string;
 };
 
+export type RequestSource = "manual" | "excel";
+
+export type CombinationSearchInvoice = {
+  id: string;
+  amount: number;
+};
+
 export type CombinationFiltersRequest = {
   minInvoices?: number;
   maxInvoices?: number;
   requiredInvoiceIds: string[];
+};
+
+export type CombinationSearchPayload = {
+  target: number;
+  invoices: CombinationSearchInvoice[];
+  minInvoices?: number;
+  maxInvoices?: number;
+  requiredInvoiceIds?: string[];
 };
 
 export type SavedScenario = CombinationFiltersRequest & {
@@ -151,3 +166,13 @@ export type CombinationResponse = {
   combinationCount: number;
   invoiceAmounts: Record<string, number | string>;
 };
+
+export type CombinationSearchErrorText = Pick<
+  Translation["errors"],
+  "fetchFailed" | "uploadFailed" | "exportUnexpected"
+>;
+
+export type CombinationExportErrorText = Pick<
+  Translation["errors"],
+  "exportInvalidTarget" | "exportNoInvoices" | "exportUnexpected"
+>;
