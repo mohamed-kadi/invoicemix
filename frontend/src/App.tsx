@@ -36,6 +36,10 @@ const NAV_ITEMS = [
 ];
 
 const LANGUAGE_CODES: Language[] = ["en", "fr", "ar"];
+const routerBasename =
+  import.meta.env.BASE_URL === "/"
+    ? undefined
+    : import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function NavBar() {
   const { translations, language, setLanguage, isArabic } = useAppContext();
@@ -395,14 +399,15 @@ function NavBar() {
 
 function Header() {
   const { translations, isArabic } = useAppContext();
-  const location = useLocation();
   const text = translations.header;
-  const showCarousel = location.pathname === "/";
-  const hasDesktopRail = location.pathname === "/" || location.pathname === "/upload";
-  const slides =
-    showCarousel && text.carousel && text.carousel.length > 0 ? text.carousel : [];
+  const location = useLocation();
+  const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
+  const hasDesktopRail = normalizedPath === "/" || normalizedPath === "/upload";
+  const slides = text.carousel && text.carousel.length > 0 ? text.carousel : [];
+  const showCarousel = slides.length > 0;
   const slidesSignature = slides.length > 0 ? slides.join("|") : "static";
   const [activeSlide, setActiveSlide] = useState(0);
+  const currentSlideIndex = slides.length > 0 ? activeSlide % slides.length : 0;
 
   useEffect(() => {
     setActiveSlide(0);
@@ -412,11 +417,11 @@ function Header() {
     if (!showCarousel || slides.length <= 1) {
       return undefined;
     }
-    const timer = setInterval(() => {
+    const timer = window.setTimeout(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
-    return () => clearInterval(timer);
-  }, [slides.length, slidesSignature, showCarousel]);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide, slides.length, slidesSignature, showCarousel]);
 
   return (
     <header className="border-b border-slate-200 bg-white">
@@ -433,51 +438,56 @@ function Header() {
             {text.tagline}
           </h1>
           {showCarousel && slides.length > 0 ? (
-            <div className="relative w-full min-h-[112px] overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-white to-slate-50 shadow-[0_10px_28px_rgba(15,23,42,0.06)] md:min-h-[120px]">
-              {slides.map((message, index) => {
-                const title = text.carouselTitles?.[index] ?? `0${index + 1}`;
-                const variant = index % 3;
-                const gradient =
-                  variant === 0
-                    ? "from-emerald-50 via-white to-white"
-                    : variant === 1
-                    ? "from-sky-50 via-white to-white"
-                    : "from-fuchsia-50 via-white to-white";
-                const border =
-                  variant === 0
-                    ? "border-emerald-100"
-                    : variant === 1
-                    ? "border-sky-100"
-                    : "border-fuchsia-100";
-                return (
-                  <article
-                    key={`${slidesSignature}-${index}`}
-                    className={`absolute inset-0 flex h-full w-full flex-col items-center justify-start gap-1 px-4 py-3 text-center transition-all duration-700 ${
-                      index === activeSlide
-                        ? "opacity-100 blur-0"
-                        : "pointer-events-none opacity-0 blur-sm"
-                    }`}
-                    aria-hidden={index !== activeSlide}
-                    aria-live={index === activeSlide ? "polite" : "off"}
-                  >
-                    <div
-                      className={`rounded-lg border ${border} bg-gradient-to-br ${gradient} px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-500`}
-                    >
-                      {title}
-                    </div>
-                    <p className="text-sm leading-snug text-slate-600">{message}</p>
-                  </article>
-                );
-              })}
+            <div className="w-full rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-white to-slate-50 shadow-[0_10px_28px_rgba(15,23,42,0.06)]">
+              <div className="overflow-hidden px-4 py-3 md:px-5 md:py-4">
+                <div
+                  className="flex transition-transform duration-500 ease-out"
+                  style={{ transform: `translateX(-${currentSlideIndex * 100}%)` }}
+                >
+                  {slides.map((message, index) => {
+                    const title = text.carouselTitles?.[index] ?? `0${index + 1}`;
+                    const variant = index % 3;
+                    const gradient =
+                      variant === 0
+                        ? "from-emerald-50 via-white to-white"
+                        : variant === 1
+                        ? "from-sky-50 via-white to-white"
+                        : "from-fuchsia-50 via-white to-white";
+                    const border =
+                      variant === 0
+                        ? "border-emerald-100"
+                        : variant === 1
+                        ? "border-sky-100"
+                        : "border-fuchsia-100";
+
+                    return (
+                      <article
+                        key={`${slidesSignature}-${index}`}
+                        className="flex min-h-[88px] min-w-full flex-col items-center justify-start gap-3 text-center md:min-h-[92px]"
+                        aria-hidden={index !== currentSlideIndex}
+                        aria-live={index === currentSlideIndex ? "polite" : "off"}
+                      >
+                        <div
+                          className={`rounded-lg border ${border} bg-gradient-to-br ${gradient} px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-500`}
+                        >
+                          {title}
+                        </div>
+                        <p className="text-sm leading-snug text-slate-600">{message}</p>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
               {slides.length > 1 && (
-                <div className="absolute inset-x-0 bottom-2 flex justify-center gap-2">
+                <div className="border-t border-slate-100 px-4 py-2 md:px-5">
+                  <div className="flex justify-center gap-2">
                   {slides.map((_, index) => (
                     <button
                       key={`carousel-dot-${index}`}
                       type="button"
                       onClick={() => setActiveSlide(index)}
                       className={`h-2.5 w-8 rounded-full transition ${
-                        index === activeSlide
+                        index === currentSlideIndex
                           ? "bg-brand shadow-md"
                           : "bg-slate-200 hover:bg-brand/70"
                       }`}
@@ -485,9 +495,10 @@ function Header() {
                         "{{index}}",
                         String(index + 1)
                       )}
-                      aria-pressed={index === activeSlide}
+                      aria-pressed={index === currentSlideIndex}
                     />
                   ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -549,7 +560,7 @@ function Footer() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename}>
       <AppProviders>
         <RoutedApp />
       </AppProviders>
