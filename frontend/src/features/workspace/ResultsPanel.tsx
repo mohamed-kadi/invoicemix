@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatAmount } from "@/utils/finance";
@@ -27,10 +29,18 @@ type ResultsPanelProps = {
   canSaveScenario: boolean;
   onExport: () => void;
   onSaveScenario: () => void;
-  alternateAction: {
-    to: string;
-    label: string;
-  };
+  navigationActions: Array<
+    | {
+        label: string;
+        to: string;
+        className?: string;
+      }
+    | {
+        label: string;
+        onClick: () => void;
+        className?: string;
+      }
+  >;
 };
 
 export function ResultsPanel({
@@ -43,8 +53,11 @@ export function ResultsPanel({
   canSaveScenario,
   onExport,
   onSaveScenario,
-  alternateAction,
+  navigationActions,
 }: ResultsPanelProps) {
+  const actionButtonClass =
+    "h-auto min-h-11 flex-1 whitespace-normal px-3 py-3 text-center leading-5";
+
   const introMessage =
     combinationCount === null && results.length === 0
       ? text.introIdle
@@ -55,18 +68,44 @@ export function ResultsPanel({
       : text.introFoundPlural.replace("{{count}}", String(combinationCount));
 
   return (
-    <Card id="workspace-results" className="space-y-0">
+    <Card
+      id="workspace-results"
+      className="space-y-0 overflow-hidden border-slate-200 bg-white shadow-none backdrop-blur-none [background-clip:padding-box]"
+    >
       <CardHeader className="space-y-2">
         <CardTitle>{text.title}</CardTitle>
         <p className="text-sm text-slate-500">{introMessage}</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
+        <div className="grid grid-cols-2 gap-2">
+          {navigationActions.map((action) =>
+            "to" in action ? (
+              <Button
+                key={action.label}
+                asChild
+                type="button"
+                variant="outline"
+                className={action.className ?? actionButtonClass}
+              >
+                <Link to={action.to}>{action.label}</Link>
+              </Button>
+            ) : (
+              <Button
+                key={action.label}
+                type="button"
+                variant="outline"
+                onClick={action.onClick}
+                className={action.className ?? actionButtonClass}
+              >
+                {action.label}
+              </Button>
+            )
+          )}
           <Button
             type="button"
             onClick={onExport}
             disabled={!canExport}
-            className="min-w-0 flex-1 whitespace-nowrap bg-emerald-500 hover:bg-emerald-600"
+            className={`${actionButtonClass} bg-emerald-500 hover:bg-emerald-600`}
           >
             {isExporting ? text.exporting : text.exportCsv}
           </Button>
@@ -75,53 +114,53 @@ export function ResultsPanel({
             variant="outline"
             onClick={onSaveScenario}
             disabled={!canSaveScenario}
-            className="min-w-0 flex-1 whitespace-nowrap"
+            className={actionButtonClass}
           >
             {text.saveScenario}
-          </Button>
-          <Button asChild type="button" variant="outline" className="min-w-0 flex-1 whitespace-nowrap">
-            <Link to={alternateAction.to}>{alternateAction.label}</Link>
           </Button>
         </div>
 
         <div className="space-y-3 lg:max-h-[calc(100vh-19rem)] lg:overflow-y-auto lg:pr-1">
           {results.length > 0 &&
             results.map((combination, index) => (
-              <article
+              <Card
                 key={index}
-                className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-white to-slate-50 p-4 shadow-sm"
+                className="rounded-2xl border-slate-200 bg-gradient-to-br from-white via-white to-slate-50 shadow-sm"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-                    {`${text.combinationLabelPrefix} ${index + 1}`}
-                  </h3>
-                  <span className="text-xs font-medium text-slate-500">
-                    {text.totalLabel}{" "}
-                    {formatAmount(
-                      combination.reduce((sum, id) => sum + (invoiceAmountsById[id] ?? 0), 0)
-                    )}
-                  </span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {combination.map((invoiceId, itemIndex) => (
-                    <span
-                      key={`${index}-${itemIndex}-${invoiceId}`}
-                      className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700"
-                    >
-                      <span className="font-semibold">{invoiceId}</span>
-                      <span className="ml-1 text-[11px] text-blue-700/80">
-                        {formatAmount(invoiceAmountsById[invoiceId])}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </article>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge className="tracking-[0.18em]">
+                      {`${text.combinationLabelPrefix} ${index + 1}`}
+                    </Badge>
+                    <Badge variant="secondary" className="normal-case tracking-normal">
+                      {text.totalLabel}{" "}
+                      {formatAmount(
+                        combination.reduce((sum, id) => sum + (invoiceAmountsById[id] ?? 0), 0)
+                      )}
+                    </Badge>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {combination.map((invoiceId, itemIndex) => (
+                      <Badge
+                        key={`${index}-${itemIndex}-${invoiceId}`}
+                        variant="secondary"
+                        className="gap-1.5 border-blue-100 bg-blue-50 px-2.5 py-1 normal-case tracking-normal text-blue-700"
+                      >
+                        <span className="font-semibold">{invoiceId}</span>
+                        <span className="text-[11px] text-blue-700/80">
+                          {formatAmount(invoiceAmountsById[invoiceId])}
+                        </span>
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
             ))}
 
           {results.length === 0 && combinationCount === 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-              {text.noResultsHelp}
-            </div>
+            <Alert>
+              <AlertDescription>{text.noResultsHelp}</AlertDescription>
+            </Alert>
           )}
         </div>
       </CardContent>

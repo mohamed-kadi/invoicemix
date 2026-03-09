@@ -1,6 +1,10 @@
-import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 
 export type WorkspaceTab = {
@@ -25,8 +29,6 @@ export function WorkspaceSidebar({
   mobileSections,
   isArabic = false,
 }: WorkspaceSidebarProps) {
-  const [activeTab, setActiveTab] = useState<string | null>(tabs[0]?.key ?? null);
-
   return (
     <aside
       className={cn(
@@ -35,31 +37,36 @@ export function WorkspaceSidebar({
       )}
     >
       <div className="hidden w-full lg:block">
-        <nav className="flex w-full flex-col gap-4">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <div key={tab.key} className="w-full">
-                <Button
-                  type="button"
-                  variant={isActive ? "secondary" : "ghost"}
-                  onClick={() => setActiveTab((prev) => (prev === tab.key ? null : tab.key))}
+        <div className="rounded-3xl bg-slate-100/80 p-3">
+          <Accordion
+            type="single"
+            collapsible
+            defaultValue={tabs[0]?.key}
+            className="flex w-full flex-col gap-2"
+          >
+            {tabs.map((tab) => (
+              <AccordionItem
+                key={tab.key}
+                value={tab.key}
+                className="overflow-hidden rounded-2xl border-0 bg-transparent"
+              >
+                <AccordionTrigger
                   className={cn(
-                    "w-full justify-start rounded-full px-4 py-2.5 text-sm",
-                    isActive && "bg-blue-50 text-blue-700 ring-1 ring-blue-100"
+                    "rounded-2xl bg-transparent px-4 py-3 text-sm leading-5 hover:no-underline data-[state=open]:bg-blue-50 data-[state=open]:text-blue-700",
+                    isArabic ? "text-right" : "text-left"
                   )}
                 >
                   {tab.label}
-                </Button>
-                {isActive && (
-                  <Card className="mt-2 border-slate-200 bg-slate-50/70 shadow-none">
+                </AccordionTrigger>
+                <AccordionContent>
+                  <Card className="border-slate-200 bg-slate-50/70 shadow-none">
                     <CardContent className="p-4 text-sm text-slate-600">{tab.content}</CardContent>
                   </Card>
-                )}
-              </div>
-            );
-          })}
-        </nav>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
       </div>
 
       <div className="space-y-4 lg:hidden">

@@ -1,4 +1,6 @@
 import type { InvoiceFormEntry } from "@/types";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -125,46 +127,52 @@ export function ManualEntryForm({
 
             <div className="space-y-2">
               {invoices.map((value, index) => (
-                <div
-                  key={index}
-                  className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 shadow-inner md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
-                >
-                  <Input
-                    type="text"
-                    value={value.id}
-                    onChange={(event) => onInvoiceFieldChange(index, "id", event.target.value)}
-                    placeholder={`${text.invoicePlaceholderLabel} ${index + 1}`}
-                  />
-                  <Input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    inputMode="decimal"
-                    value={value.amount}
-                    onChange={(event) =>
-                      onInvoiceFieldChange(index, "amount", event.target.value)
-                    }
-                    placeholder={text.amountPlaceholder}
-                  />
-                  {invoices.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onRemoveInvoiceField(index)}
-                    >
-                      {text.remove}
-                    </Button>
-                  )}
-                </div>
+                <Card key={index} className="rounded-2xl border-slate-200 bg-slate-50/80 shadow-none">
+                  <CardContent className="space-y-3 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <Badge variant="secondary" className="normal-case tracking-normal">
+                        {`${text.invoicePlaceholderLabel} ${index + 1}`}
+                      </Badge>
+                      {invoices.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onRemoveInvoiceField(index)}
+                        >
+                          {text.remove}
+                        </Button>
+                      )}
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                      <Input
+                        type="text"
+                        value={value.id}
+                        onChange={(event) => onInvoiceFieldChange(index, "id", event.target.value)}
+                        placeholder={`${text.invoicePlaceholderLabel} ${index + 1}`}
+                      />
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        inputMode="decimal"
+                        value={value.amount}
+                        onChange={(event) =>
+                          onInvoiceFieldChange(index, "amount", event.target.value)
+                        }
+                        placeholder={text.amountPlaceholder}
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </div>
 
           {manualError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {manualError}
-            </div>
+            <Alert variant="destructive">
+              <AlertDescription>{manualError}</AlertDescription>
+            </Alert>
           )}
 
           <div className="flex justify-center">

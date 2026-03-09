@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAppContext } from "@/context/AppContext";
 import { cn } from "@/lib/utils";
@@ -87,12 +88,14 @@ export function Header() {
                   <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 md:px-5">
                     <div className="flex justify-center gap-2">
                       {slides.map((_, index) => (
-                        <button
+                        <Button
                           key={`carousel-dot-${index}`}
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => setActiveSlide(index)}
                           className={cn(
-                            "h-2.5 rounded-full transition-all",
+                            "h-2.5 rounded-full p-0 transition-all hover:bg-transparent",
                             index === currentSlideIndex
                               ? "w-10 bg-blue-600 shadow-sm shadow-blue-500/30"
                               : "w-7 bg-slate-300 hover:bg-blue-300"

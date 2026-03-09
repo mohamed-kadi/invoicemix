@@ -4,6 +4,7 @@ import { useAppContext } from "@/context/AppContext";
 import { ManualEntryForm } from "@/features/manual/ManualEntryForm";
 import { useManualWorkspace } from "@/features/manual/useManualWorkspace";
 import { ResultsPanel } from "@/features/workspace/ResultsPanel";
+import { ScenarioCard } from "@/features/workspace/ScenarioCard";
 import { WorkspaceSidebar } from "@/features/workspace/WorkspaceSidebar";
 import { useWorkspaceNavigation } from "@/features/workspace/useWorkspaceNavigation";
 import { formatAmount } from "@/utils/finance";
@@ -25,6 +26,9 @@ const FeaturesPage = () => {
   const text = translations;
   const sidebarText = translations.sidebar;
   const sidebarLeftText = translations.sidebarLeft;
+  const manualEntryButtonClass =
+    "h-auto min-h-11 border-sky-200 bg-sky-50 px-3 py-3 whitespace-normal text-center leading-5 text-sky-900 hover:border-sky-300 hover:bg-sky-100 hover:text-sky-950";
+  const actionButtonClass = "h-auto min-h-11 px-3 py-3 whitespace-normal text-center leading-5";
 
   const {
     manualTarget,
@@ -116,22 +120,33 @@ const FeaturesPage = () => {
 
   const actionsContent = (
     <div className={`flex flex-col gap-3 ${isArabic ? "items-stretch text-right" : "text-left"}`}>
-      <Button type="button" onClick={() => handleFeatureNavigate("workspace-primary")}>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => handleFeatureNavigate("workspace-primary")}
+        className={manualEntryButtonClass}
+      >
         {text.manualForm.title}
+      </Button>
+      <Button asChild type="button" variant="outline" className={actionButtonClass}>
+        <Link to="/upload#workspace-primary">{text.excelForm.title}</Link>
       </Button>
       <Button
         type="button"
         onClick={handleExport}
         disabled={!canExport}
-        className="bg-emerald-500 hover:bg-emerald-600"
+        className={`${actionButtonClass} bg-emerald-500 hover:bg-emerald-600`}
       >
         {isExporting ? text.results.exporting : text.results.exportCsv}
       </Button>
-      <Button type="button" variant="outline" onClick={handleSaveScenario} disabled={!canSaveScenario}>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={handleSaveScenario}
+        disabled={!canSaveScenario}
+        className={actionButtonClass}
+      >
         {text.results.saveScenario}
-      </Button>
-      <Button asChild type="button" variant="outline">
-        <Link to="/upload#workspace-primary">{text.excelForm.title}</Link>
       </Button>
     </div>
   );
@@ -147,53 +162,16 @@ const FeaturesPage = () => {
           const amountText = formatAmount(Number(scenario.target));
           const isActiveScenario = activeScenarioId === scenario.id;
           return (
-            <div
+            <ScenarioCard
               key={scenario.id}
-              className={`rounded-2xl border bg-slate-50 p-4 shadow-sm transition ${
-                isActiveScenario ? "border-blue-300 shadow-blue-100" : "border-slate-200"
-              }`}
-            >
-              <div
-                className={`flex flex-col gap-2 ${isArabic ? "text-right" : "text-left"} md:flex-row md:items-center md:justify-between`}
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">{scenario.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {(scenario.invoices.length === 1
-                      ? text.saved.cardSummarySingle
-                      : text.saved.cardSummaryPlural
-                    )
-                      .replace("{{amount}}", amountText)
-                      .replace("{{count}}", String(scenario.invoices.length))}
-                  </p>
-                  {isActiveScenario && (
-                    <span className="mt-1 inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700">
-                      {text.saved.load}
-                    </span>
-                  )}
-                </div>
-                <div className={`flex flex-wrap gap-2 ${isArabic ? "justify-end" : "justify-start"}`}>
-                  <Button type="button" variant="outline" size="sm" onClick={() => handleLoadScenario(scenario)}>
-                    {text.saved.load}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600"
-                    onClick={() => handleDeleteScenario(scenario.id)}
-                  >
-                    {text.saved.delete}
-                  </Button>
-                </div>
-              </div>
-              {(scenario.requiredInvoiceIds ?? []).length > 0 && (
-                <p className={`mt-2 text-xs text-slate-500 ${isArabic ? "text-right" : "text-left"}`}>
-                  {text.saved.requiresPrefix}
-                  {(scenario.requiredInvoiceIds ?? []).join(", ")}
-                </p>
-              )}
-            </div>
+              scenario={scenario}
+              amountText={amountText}
+              text={text.saved}
+              isActive={isActiveScenario}
+              isArabic={isArabic}
+              onLoad={() => handleLoadScenario(scenario)}
+              onDelete={() => handleDeleteScenario(scenario.id)}
+            />
           );
         })}
       </div>
@@ -202,15 +180,16 @@ const FeaturesPage = () => {
   const shortcutsContent = (
     <div className={`space-y-3 text-sm text-slate-600 ${isArabic ? "text-right" : "text-left"}`}>
       {sidebarLeftText.features.map((feature) => (
-        <button
+        <Button
           key={feature.id}
           type="button"
+          variant="outline"
           onClick={() => handleFeatureNavigate(feature.id)}
-          className={`w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800 transition hover:border-blue-200 hover:bg-white ${isArabic ? "text-right" : "text-left"}`}
+          className={`h-auto w-full flex-col items-start justify-start whitespace-normal rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800 hover:border-blue-200 hover:bg-white ${isArabic ? "text-right" : "text-left"}`}
         >
-          <div className="text-sm">{feature.title}</div>
-          <p className="mt-1 text-xs font-normal text-slate-500">{feature.description}</p>
-        </button>
+          <div className="w-full text-sm">{feature.title}</div>
+          <p className="mt-1 w-full text-xs font-normal text-slate-500">{feature.description}</p>
+        </Button>
       ))}
     </div>
   );
@@ -266,7 +245,14 @@ const FeaturesPage = () => {
             canSaveScenario={canSaveScenario}
             onExport={handleExport}
             onSaveScenario={handleSaveScenario}
-            alternateAction={{ to: "/upload#workspace-primary", label: text.excelForm.title }}
+            navigationActions={[
+              {
+                label: text.manualForm.title,
+                onClick: () => handleFeatureNavigate("workspace-primary"),
+                className: manualEntryButtonClass,
+              },
+              { label: text.excelForm.title, to: "/upload#workspace-primary" },
+            ]}
           />
         </aside>
       </div>

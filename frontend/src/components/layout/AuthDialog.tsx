@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -148,9 +149,9 @@ export function AuthDialog({ mode, onModeChange, onSuccess }: AuthDialogProps) {
           </div>
 
           {authError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {authError}
-            </div>
+            <Alert variant="destructive">
+              <AlertDescription>{authError}</AlertDescription>
+            </Alert>
           )}
 
           <Button type="submit" className="w-full">
@@ -158,16 +159,18 @@ export function AuthDialog({ mode, onModeChange, onSuccess }: AuthDialogProps) {
           </Button>
         </form>
 
-        <p className="text-sm text-slate-600">
+        <div className="flex items-center gap-2 text-sm text-slate-600">
           {mode === "sign-in" ? "No account yet?" : "Already have an account?"}{" "}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => openAuthMode(mode === "sign-in" ? "sign-up" : "sign-in")}
-            className="font-semibold text-blue-600 hover:text-blue-700"
+            className="h-auto px-1.5 py-0 font-semibold text-blue-600 hover:bg-transparent hover:text-blue-700"
           >
             {mode === "sign-in" ? "Sign up" : "Sign in"}
-          </button>
-        </p>
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppContext } from "../context/AppContext";
 
 const AboutPage = () => {
@@ -5,17 +7,22 @@ const AboutPage = () => {
   const about = translations.about;
 
   return (
-    <div className={`mx-auto max-w-3xl space-y-4 px-6 py-8 ${isArabic ? "text-right" : ""}`}>
-      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-950/5">
-        <h2 className="text-2xl font-semibold text-slate-900">{about.title}</h2>
-        <p className="mt-4 text-sm text-slate-600">{about.intro}</p>
-        <ul className="mt-4 list-disc space-y-3 text-sm text-slate-600 marker:text-brand">
+    <div className={`mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 ${isArabic ? "text-right" : ""}`}>
+      <Card>
+        <CardHeader className="space-y-3">
+          <Badge className="w-fit normal-case tracking-[0.18em]">About InvoiceMix</Badge>
+          <CardTitle className="text-2xl sm:text-3xl">{about.title}</CardTitle>
+          <p className="max-w-3xl text-sm leading-6 text-slate-600">{about.intro}</p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <ul className="list-disc space-y-3 pl-5 text-sm leading-6 text-slate-600 marker:text-blue-600">
           {about.bullets.map((item, index) => (
             <li key={index}>{item}</li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-slate-600">{about.closing}</p>
-      </section>
+          <p className="text-sm leading-6 text-slate-600">{about.closing}</p>
+        </CardContent>
+      </Card>
     </div>
   );
 };

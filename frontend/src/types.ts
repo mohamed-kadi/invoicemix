@@ -64,6 +64,8 @@ export type Translation = {
     requiredLabel: string;
     requiredHelper: string;
     fileLabel: string;
+    chooseFile: string;
+    changeFile: string;
     fileHint: string;
     selectedFileLabel: string;
     submit: string;

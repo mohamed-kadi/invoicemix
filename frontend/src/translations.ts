@@ -94,6 +94,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       requiredLabel: "Required invoice ids",
       requiredHelper: "Separate multiple ids with commas.",
       fileLabel: "Invoice spreadsheet (.xlsx)",
+      chooseFile: "Choose file",
+      changeFile: "Change file",
       fileHint:
         "We read the first sheet and treat the first row as optional headers.",
       selectedFileLabel: "Selected file:",
@@ -261,6 +263,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       requiredLabel: "Identifiants de facture requis",
       requiredHelper: "Séparez plusieurs identifiants avec des virgules.",
       fileLabel: "Fichier de factures (.xlsx)",
+      chooseFile: "Choisir un fichier",
+      changeFile: "Changer le fichier",
       fileHint:
         "Nous lisons la première feuille et considérons la première ligne comme un en-tête optionnel.",
       selectedFileLabel: "Fichier sélectionné :",
@@ -438,6 +442,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       requiredLabel: "معرّفات الفواتير المطلوبة",
       requiredHelper: "افصل بين المعرّفات باستخدام الفاصلة.",
       fileLabel: "ملف الفواتير (.xlsx)",
+      chooseFile: "اختر ملفاً",
+      changeFile: "غيّر الملف",
       fileHint: "نقرأ الورقة الأولى ونتعامل مع الصف الأول كعناوين اختيارية.",
       selectedFileLabel: "الملف المحدد:",
       submit: "رفع وحساب",

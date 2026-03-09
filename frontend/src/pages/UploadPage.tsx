@@ -5,6 +5,7 @@ import { useAppContext } from "@/context/AppContext";
 import { ExcelUploadForm } from "@/features/upload/ExcelUploadForm";
 import { useUploadWorkspace } from "@/features/upload/useUploadWorkspace";
 import { ResultsPanel } from "@/features/workspace/ResultsPanel";
+import { ScenarioCard } from "@/features/workspace/ScenarioCard";
 import { WorkspaceSidebar } from "@/features/workspace/WorkspaceSidebar";
 import { useWorkspaceNavigation } from "@/features/workspace/useWorkspaceNavigation";
 import { formatAmount } from "@/utils/finance";
@@ -27,6 +28,9 @@ const UploadPage = () => {
   const sidebarText = translations.sidebar;
   const sidebarLeftText = translations.sidebarLeft;
   const navText = translations.nav;
+  const manualEntryButtonClass =
+    "h-auto min-h-11 border-sky-200 bg-sky-50 px-3 py-3 whitespace-normal text-center leading-5 text-sky-900 hover:border-sky-300 hover:bg-sky-100 hover:text-sky-950";
+  const actionButtonClass = "h-auto min-h-11 px-3 py-3 whitespace-normal text-center leading-5";
 
   const {
     excelTarget,
@@ -113,22 +117,32 @@ const UploadPage = () => {
 
   const actionsContent = (
     <div className={`flex flex-col gap-3 ${isArabic ? "items-stretch text-right" : "text-left"}`}>
-      <Button type="button" onClick={() => handleFeatureNavigate("workspace-primary")}>
+      <Button asChild type="button" variant="outline" className={manualEntryButtonClass}>
+        <Link to="/#workspace-primary">{text.manualForm.title}</Link>
+      </Button>
+      <Button
+        type="button"
+        onClick={() => handleFeatureNavigate("workspace-primary")}
+        className={actionButtonClass}
+      >
         {text.excelForm.title}
       </Button>
       <Button
         type="button"
         onClick={handleExport}
         disabled={!canExport}
-        className="bg-emerald-500 hover:bg-emerald-600"
+        className={`${actionButtonClass} bg-emerald-500 hover:bg-emerald-600`}
       >
         {isExporting ? text.results.exporting : text.results.exportCsv}
       </Button>
-      <Button type="button" variant="outline" onClick={handleSaveScenario} disabled={!canSaveScenario}>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={handleSaveScenario}
+        disabled={!canSaveScenario}
+        className={actionButtonClass}
+      >
         {text.results.saveScenario}
-      </Button>
-      <Button asChild type="button" variant="outline">
-        <Link to="/#workspace-primary">{text.manualForm.title}</Link>
       </Button>
     </div>
   );
@@ -141,29 +155,14 @@ const UploadPage = () => {
         {savedScenarios.slice(0, 6).map((scenario) => {
           const amountText = formatAmount(Number(scenario.target));
           return (
-            <article
+            <ScenarioCard
               key={scenario.id}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
-            >
-              <p className="text-sm font-semibold text-slate-900">{scenario.name}</p>
-              <p className="mt-1 text-xs text-slate-500">
-                {(scenario.invoices.length === 1
-                  ? text.saved.cardSummarySingle
-                  : text.saved.cardSummaryPlural
-                )
-                  .replace("{{amount}}", amountText)
-                  .replace("{{count}}", String(scenario.invoices.length))}
-              </p>
-              {(scenario.requiredInvoiceIds ?? []).length > 0 && (
-                <p className="mt-1 text-xs text-slate-500">
-                  {text.saved.requiresPrefix}
-                  {scenario.requiredInvoiceIds.join(", ")}
-                </p>
-              )}
-              <Button asChild type="button" variant="outline" size="sm" className="mt-3">
-                <Link to="/#workspace-primary">{text.saved.load}</Link>
-              </Button>
-            </article>
+              scenario={scenario}
+              amountText={amountText}
+              text={text.saved}
+              isArabic={isArabic}
+              loadLinkTo="/#workspace-primary"
+            />
           );
         })}
       </div>
@@ -172,15 +171,16 @@ const UploadPage = () => {
   const shortcutsContent = (
     <div className={`space-y-3 text-sm text-slate-600 ${isArabic ? "text-right" : "text-left"}`}>
       {sidebarLeftText.features.map((feature) => (
-        <button
+        <Button
           key={feature.id}
           type="button"
+          variant="outline"
           onClick={() => handleFeatureNavigate(feature.id)}
-          className={`w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800 transition hover:border-blue-200 hover:bg-white ${isArabic ? "text-right" : "text-left"}`}
+          className={`h-auto w-full flex-col items-start justify-start whitespace-normal rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800 hover:border-blue-200 hover:bg-white ${isArabic ? "text-right" : "text-left"}`}
         >
-          <div className="text-sm">{feature.title}</div>
-          <p className="mt-1 text-xs font-normal text-slate-500">{feature.description}</p>
-        </button>
+          <div className="w-full text-sm">{feature.title}</div>
+          <p className="mt-1 w-full text-xs font-normal text-slate-500">{feature.description}</p>
+        </Button>
       ))}
     </div>
   );
@@ -246,7 +246,17 @@ const UploadPage = () => {
             canSaveScenario={canSaveScenario}
             onExport={handleExport}
             onSaveScenario={handleSaveScenario}
-            alternateAction={{ to: "/#workspace-primary", label: text.manualForm.title }}
+            navigationActions={[
+              {
+                label: text.manualForm.title,
+                to: "/#workspace-primary",
+                className: manualEntryButtonClass,
+              },
+              {
+                label: text.excelForm.title,
+                onClick: () => handleFeatureNavigate("workspace-primary"),
+              },
+            ]}
           />
         </aside>
       </div>

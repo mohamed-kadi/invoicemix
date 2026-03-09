@@ -1,4 +1,7 @@
+import { useRef } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +14,8 @@ type ExcelFormText = {
   requiredLabel: string;
   requiredHelper: string;
   fileLabel: string;
+  chooseFile: string;
+  changeFile: string;
   fileHint: string;
   selectedFileLabel: string;
   submit: string;
@@ -52,6 +57,8 @@ export function ExcelUploadForm({
   onRequiredIdsChange,
   onFileChange,
 }: ExcelUploadFormProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   return (
     <Card id="workspace-primary">
       <CardHeader>
@@ -117,20 +124,40 @@ export function ExcelUploadForm({
             </div>
             <Input
               id="invoice-file"
+              ref={fileInputRef}
               type="file"
               accept=".xlsx"
               onChange={onFileChange}
-              className="cursor-pointer border-dashed bg-slate-50 file:mr-4 file:rounded-xl file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
+              className="sr-only"
             />
-            {excelFile && (
-              <p className="text-xs text-slate-500">{`${text.selectedFileLabel} ${excelFile.name}`}</p>
-            )}
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-slate-900">{text.fileLabel}</p>
+                  <p className="text-xs text-slate-500">{text.fileHint}</p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {excelFile ? text.changeFile : text.chooseFile}
+                </Button>
+              </div>
+              {excelFile && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Badge variant="secondary">{text.selectedFileLabel}</Badge>
+                  <span className="text-sm text-slate-700">{excelFile.name}</span>
+                </div>
+              )}
+            </div>
           </div>
 
           {excelError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {excelError}
-            </div>
+            <Alert variant="destructive">
+              <AlertDescription>{excelError}</AlertDescription>
+            </Alert>
           )}
 
           <div className="flex justify-center">

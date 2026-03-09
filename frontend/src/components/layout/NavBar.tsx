@@ -1,10 +1,16 @@
 import { Globe, LogOut } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import brandLogo from "@/assets/invoicemix-logo.svg";
 import { AuthDialog } from "@/components/layout/AuthDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { clearSession, loadSession, type SessionUser } from "@/utils/auth";
 import { useAppContext } from "@/context/AppContext";
 import type { Language } from "@/types";
@@ -24,37 +30,22 @@ type AuthMode = "sign-in" | "sign-up" | null;
 export function NavBar() {
   const { translations, language, setLanguage, isArabic } = useAppContext();
   const location = useLocation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>(null);
   const [sessionUser, setSessionUser] = useState<SessionUser | null>(() => loadSession());
-  const menuRef = useRef<HTMLDivElement>(null);
 
   const currentPath = location.pathname;
   const text = translations.nav;
   const hasDesktopRail = currentPath === "/" || currentPath === "/upload";
 
   useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location.pathname, language]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
-      }
-    };
-
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setIsMenuOpen(false);
         setAuthMode(null);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
   }, []);
@@ -160,45 +151,31 @@ export function NavBar() {
                 </>
               )}
 
-              <div className="relative" ref={menuRef}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsMenuOpen((prev) => !prev)}
-                  aria-haspopup="true"
-                  aria-expanded={isMenuOpen}
-                  aria-label={translations.languageSelectorAria}
-                  className="rounded-full"
-                >
-                  <Globe className="h-4 w-4" />
-                  <span className="sr-only">{text.languageLabel}</span>
-                </Button>
-                {isMenuOpen && (
-                  <div
-                    className="absolute right-0 z-50 mt-2 min-w-[9rem] overflow-hidden rounded-2xl border border-white/70 bg-white/95 shadow-[0_18px_45px_rgba(15,23,42,0.14)]"
-                    role="menu"
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={translations.languageSelectorAria}
+                    className="rounded-full"
                   >
-                    {LANGUAGE_CODES.map((code) => (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => setLanguage(code)}
-                        className={cn(
-                          "flex w-full items-center justify-between px-3 py-2 text-sm transition",
-                          language === code
-                            ? "bg-blue-600 text-white"
-                            : "text-slate-600 hover:bg-slate-100"
-                        )}
-                        role="menuitem"
-                      >
-                        <span>{translations.languages[code]}</span>
-                        {language === code && <span>•</span>}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+                    <Globe className="h-4 w-4" />
+                    <span className="sr-only">{text.languageLabel}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {LANGUAGE_CODES.map((code) => (
+                    <DropdownMenuCheckboxItem
+                      key={code}
+                      checked={language === code}
+                      onCheckedChange={() => setLanguage(code)}
+                    >
+                      {translations.languages[code]}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
