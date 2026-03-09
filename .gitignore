@@ -1,0 +1,29 @@
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.secret
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+.metals/
+
+# Logs
+*.log
+
+# Java
+**/target/
+
+# Node
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Runtime/sample outputs
+*.csv
+*.xlsx
