@@ -1,6 +1,22 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="48" height="48" rx="14" fill="#1D4ED8" />
-  <path d="M12 31C12 23.8203 17.8203 18 25 18H36V22H25C20.0294 22 16 26.0294 16 31H12Z" fill="white" opacity="0.9"/>
-  <path d="M36 17C36 24.1797 30.1797 30 23 30H12V26H23C27.9706 26 32 21.9706 32 17H36Z" fill="#BFDBFE"/>
-  <circle cx="17.5" cy="19.5" r="4.5" fill="#60A5FA" stroke="white" stroke-width="2"/>
+  <rect width="48" height="48" rx="14" fill="url(#tileGradient)" />
+  <rect x="15" y="10" width="10" height="18" rx="2" fill="#DBEAFE" opacity="0.95" />
+  <rect x="23" y="8" width="10" height="20" rx="2" fill="#FFFFFF" />
+  <path d="M26 13H31" stroke="#93C5FD" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M26 17H31" stroke="#93C5FD" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M18 15H22" stroke="#93C5FD" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M9 17.5C9 15.6 10.6 14 12.5 14H18.7C19.7 14 20.6 14.4 21.2 15.2L22.8 17.2H35.5C37.4 17.2 39 18.8 39 20.7V32.5C39 34.4 37.4 36 35.5 36H12.5C10.6 36 9 34.4 9 32.5V17.5Z" fill="#BFDBFE" />
+  <path d="M9 21H39V32.5C39 34.4 37.4 36 35.5 36H12.5C10.6 36 9 34.4 9 32.5V21Z" fill="#EFF6FF" />
+  <path d="M16 28.5H20.4C22.1 28.5 23.2 26.9 24.4 25.4C25.7 23.8 27.1 22.3 29.3 22.3H32" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M29.7 20.2L32.5 22.3L29.7 24.4" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 22.3H19.7C22 22.3 23.4 23.9 24.7 25.5C25.9 27 27.1 28.5 29 28.5H32" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M29.7 26.4L32.5 28.5L29.7 30.6" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="16" cy="28.5" r="2" fill="#1D4ED8" />
+  <circle cx="16" cy="22.3" r="2" fill="#60A5FA" />
+  <defs>
+    <linearGradient id="tileGradient" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB" />
+      <stop offset="1" stop-color="#1E40AF" />
+    </linearGradient>
+  </defs>
 </svg>
