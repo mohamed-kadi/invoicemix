@@ -1,6 +1,7 @@
 package com.invoicecombinationfinder.backend.service;
 
 import com.invoicecombinationfinder.backend.dto.InvoiceInput;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -8,6 +9,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,6 +26,78 @@ class ExcelInvoiceParserTest {
                         {"INV-1", "15.50"},
                         {"INV-2", "20"}
                 });
+
+                List<InvoiceInput> invoices = parser.parse(file);
+
+                assertEquals(2, invoices.size());
+                assertEquals("INV-1", invoices.get(0).id());
+                assertEquals(new BigDecimal("15.50"), invoices.get(0).amount());
+        }
+
+        @Test
+        void parsesLegacyExcelFile() throws IOException {
+                MockMultipartFile file = createLegacyWorkbookFile(new String[][]{
+                        {"Invoice ID", "Amount"},
+                        {"INV-1", "15.50"},
+                        {"INV-2", "20"}
+                });
+
+                List<InvoiceInput> invoices = parser.parse(file);
+
+                assertEquals(2, invoices.size());
+                assertEquals("INV-2", invoices.get(1).id());
+                assertEquals(new BigDecimal("20"), invoices.get(1).amount());
+        }
+
+        @Test
+        void parsesCsvFileWithQuotedThousandsSeparators() {
+                MockMultipartFile file = createTextFile(
+                        "invoices.csv",
+                        "text/csv",
+                        """
+                        Invoice ID,Amount
+                        N\u00B0127-25,"3,564.00"
+                        N\u00B0126-25,"2,040.00"
+                        """
+                );
+
+                List<InvoiceInput> invoices = parser.parse(file);
+
+                assertEquals("N\u00B0127-25", invoices.get(0).id());
+                assertEquals(new BigDecimal("3564.00"), invoices.get(0).amount());
+                assertEquals(new BigDecimal("2040.00"), invoices.get(1).amount());
+        }
+
+        @Test
+        void parsesCsvFileWithUnquotedThousandsSeparators() {
+                MockMultipartFile file = createTextFile(
+                        "invoices.csv",
+                        "text/csv",
+                        """
+                        Invoice ID,Amount
+                        N\u00B0127-25,3,564.00
+                        N\u00B0126-25,2,040.00
+                        """
+                );
+
+                List<InvoiceInput> invoices = parser.parse(file);
+
+                assertEquals("N\u00B0127-25", invoices.get(0).id());
+                assertEquals(new BigDecimal("3564.00"), invoices.get(0).amount());
+                assertEquals(new BigDecimal("2040.00"), invoices.get(1).amount());
+        }
+
+        @Test
+        void parsesTsvFile() {
+                MockMultipartFile file = createTextFile(
+                        "invoices.tsv",
+                        "text/tab-separated-values",
+                        """
+                        Invoice ID\tAmount
+                        INV-1\t15.50
+                        INV-2\t20
+                        """
+                );
 
                 List<InvoiceInput> invoices = parser.parse(file);
 
@@ -69,9 +143,22 @@ class ExcelInvoiceParserTest {
                 IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> parser.parse(file));
 
                 assertEquals(
-                        "Apple Numbers files are not supported directly. Export the spreadsheet as .xlsx and upload the exported Excel file.",
+                        "Apple Numbers files are not supported directly. Export the spreadsheet as .xlsx, .xls, .csv, or .tsv and upload the exported file.",
                         exception.getMessage()
                 );
+        }
+
+        @Test
+        void rejectsUnsupportedFileTypes() {
+                MockMultipartFile file = createTextFile(
+                        "invoices.txt",
+                        "text/plain",
+                        "INV-1,15.50"
+                );
+
+                IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> parser.parse(file));
+
+                assertEquals("Only .xlsx, .xls, .csv, and .tsv invoice files are supported.", exception.getMessage());
         }
 
         @Test
@@ -106,6 +193,26 @@ class ExcelInvoiceParserTest {
                 }
         }
 
+        private MockMultipartFile createLegacyWorkbookFile(String[][] rows) throws IOException {
+                try (var workbook = new HSSFWorkbook();
+                     var outputStream = new ByteArrayOutputStream()) {
+                        var sheet = workbook.createSheet("Invoices");
+                        for (int i = 0; i < rows.length; i++) {
+                                var row = sheet.createRow(i);
+                                for (int j = 0; j < rows[i].length; j++) {
+                                        row.createCell(j).setCellValue(rows[i][j]);
+                                }
+                        }
+                        workbook.write(outputStream);
+                        return new MockMultipartFile(
+                                "file",
+                                "invoices.xls",
+                                "application/vnd.ms-excel",
+                                outputStream.toByteArray()
+                        );
+                }
+        }
+
         private MockMultipartFile createFormattedWorkbookFile() throws IOException {
                 try (var workbook = new XSSFWorkbook();
                      var outputStream = new ByteArrayOutputStream()) {
@@ -131,5 +238,14 @@ class ExcelInvoiceParserTest {
                                 outputStream.toByteArray()
                         );
                 }
+        }
+
+        private MockMultipartFile createTextFile(String filename, String contentType, String contents) {
+                return new MockMultipartFile(
+                        "file",
+                        filename,
+                        contentType,
+                        contents.getBytes(StandardCharsets.UTF_8)
+                );
         }
 }

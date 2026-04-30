@@ -16,7 +16,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       description:
         "Upload a spreadsheet or enter invoice details manually. InvoiceMix calculates every unique combination that matches your goal without reusing the same invoice twice.",
       carousel: [
-        "Upload an Excel file and let InvoiceMix scan every invoice for target-matching combinations.",
+        "Upload Excel, CSV, or TSV files and let InvoiceMix scan every invoice for target-matching combinations.",
         "Use manual entry with min/max constraints and required IDs for absolute control.",
         "Save, reload, and export scenarios so finance teammates can collaborate instantly.",
       ],
@@ -26,7 +26,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
     },
     sidebar: {
       lastRunTitle: "Last search summary",
-      lastRunEmpty: "Run a manual or Excel search to see a quick summary here.",
+      lastRunEmpty: "Run a manual or file search to see a quick summary here.",
       targetLabel: "Target",
       invoiceCountLabel: "Invoices",
       rangeLabel: "Range",
@@ -37,7 +37,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       tipsTitle: "Pro tips",
       tips: [
         "Use the Saved scenarios tab (or the new tips page) to reload any combination set instantly.",
-        "Switch between manual entry and Excel upload from the Actions tab or the navigation bar.",
+        "Switch between manual entry and file upload from the Actions tab or the navigation bar.",
         "Export CSV results after every run so teammates can validate the combinations quickly.",
       ],
       savedCta:
@@ -55,7 +55,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
           id: "workspace-primary",
           title: "Workspace setup",
           description:
-            "Define targets, required ids, and choose manual or Excel entry.",
+            "Define targets, required ids, and choose manual entry or file upload.",
         },
         {
           id: "workspace-results",
@@ -88,17 +88,17 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       optionalPlaceholder: "Optional",
     },
     excelForm: {
-      title: "Excel upload",
+      title: "File upload",
       targetLabel: "Target amount",
       minLabel: "Min invoices",
       maxLabel: "Max invoices",
       requiredLabel: "Required invoice ids",
       requiredHelper: "Separate multiple ids with commas.",
-      fileLabel: "Invoice spreadsheet (.xlsx)",
+      fileLabel: "Invoice file (.xlsx, .xls, .csv, .tsv)",
       chooseFile: "Choose file",
       changeFile: "Change file",
       fileHint:
-        "We read the first sheet and treat the first row as optional headers.",
+        "Excel uses the first sheet. CSV/TSV uses the first column for ids and the second for amounts.",
       selectedFileLabel: "Selected file:",
       submit: "Upload and calculate",
       processing: "Processing...",
@@ -152,14 +152,14 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       minPositive: "Minimum invoice count must be a positive integer.",
       maxPositive: "Maximum invoice count must be a positive integer.",
       minLessThanMax: "Maximum invoice count cannot be less than the minimum.",
-      uploadFileRequired: "Please select an .xlsx file containing invoice data.",
+      uploadFileRequired: "Please select a supported invoice file (.xlsx, .xls, .csv, or .tsv).",
       numbersPositive: "Invoice amounts must be numbers greater than zero.",
       duplicateIdTemplate: 'Invoice id "{{id}}" is duplicated. Use unique ids.',
       missingFields: "Each invoice needs both an id and an amount.",
       addInvoices: "Add at least one invoice before searching.",
       fetchFailed: "Unable to fetch combinations right now.",
       manualUnexpected: "An unexpected error occurred.",
-      uploadFailed: "Unable to process the uploaded Excel file.",
+      uploadFailed: "Unable to process the uploaded invoice file.",
       excelUnexpected: "An unexpected error occurred while processing the file.",
       runSearchBeforeSave: "Run a search before saving a scenario.",
       runSearchBeforeExport: "Run a search before exporting combinations.",
@@ -186,7 +186,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       description:
         "Téléversez une feuille de calcul ou saisissez vos factures manuellement. InvoiceMix calcule chaque combinaison unique qui correspond à votre cible sans réutiliser la même facture.",
       carousel: [
-        "Importez un fichier Excel et laissez InvoiceMix détecter les combinaisons qui atteignent l’objectif.",
+        "Importez un fichier Excel, CSV ou TSV et laissez InvoiceMix détecter les combinaisons qui atteignent l’objectif.",
         "Utilisez la saisie manuelle avec des limites min/max et des identifiants requis pour garder le contrôle.",
         "Enregistrez, rechargez et exportez vos scénarios pour collaborer rapidement avec l’équipe finance.",
       ],
@@ -196,7 +196,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
     },
     sidebar: {
       lastRunTitle: "Résumé de la dernière recherche",
-      lastRunEmpty: "Lancez une recherche manuelle ou Excel pour afficher un résumé ici.",
+      lastRunEmpty: "Lancez une recherche manuelle ou par fichier pour afficher un résumé ici.",
       targetLabel: "Montant cible",
       invoiceCountLabel: "Factures",
       rangeLabel: "Plage",
@@ -207,7 +207,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       tipsTitle: "Astuces",
       tips: [
         "Utilisez l’onglet Scénarios sauvegardés (ou la page des conseils) pour relancer une configuration en un clic.",
-        "Basculez entre saisie manuelle et import Excel depuis l’onglet Actions ou la barre de navigation.",
+        "Basculez entre saisie manuelle et import de fichier depuis l’onglet Actions ou la barre de navigation.",
         "Exportez les résultats en CSV après chaque recherche pour les partager rapidement avec l’équipe.",
       ],
       savedCta:
@@ -225,7 +225,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
           id: "workspace-primary",
           title: "Configuration du workspace",
           description:
-            "Définissez les montants cibles, les identifiants requis et choisissez une saisie manuelle ou Excel.",
+            "Définissez les montants cibles, les identifiants requis et choisissez une saisie manuelle ou un import de fichier.",
         },
         {
           id: "workspace-results",
@@ -258,17 +258,17 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       optionalPlaceholder: "Optionnel",
     },
     excelForm: {
-      title: "Import Excel",
+      title: "Import fichier",
       targetLabel: "Montant cible",
       minLabel: "Nombre min. de factures",
       maxLabel: "Nombre max. de factures",
       requiredLabel: "Identifiants de facture requis",
       requiredHelper: "Séparez plusieurs identifiants avec des virgules.",
-      fileLabel: "Fichier de factures (.xlsx)",
+      fileLabel: "Fichier de factures (.xlsx, .xls, .csv, .tsv)",
       chooseFile: "Choisir un fichier",
       changeFile: "Changer le fichier",
       fileHint:
-        "Nous lisons la première feuille et considérons la première ligne comme un en-tête optionnel.",
+        "Excel utilise la première feuille. CSV/TSV utilise la première colonne pour les identifiants et la deuxième pour les montants.",
       selectedFileLabel: "Fichier sélectionné :",
       submit: "Téléverser et calculer",
       processing: "Traitement...",
@@ -327,7 +327,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       minLessThanMax:
         "Le nombre maximum ne peut pas être inférieur au minimum.",
       uploadFileRequired:
-        "Veuillez sélectionner un fichier .xlsx contenant des factures.",
+        "Veuillez sélectionner un fichier de factures pris en charge (.xlsx, .xls, .csv ou .tsv).",
       numbersPositive:
         "Les montants des factures doivent être des nombres strictement positifs.",
       duplicateIdTemplate:
@@ -337,7 +337,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       addInvoices: "Ajoutez au moins une facture avant de lancer la recherche.",
       fetchFailed: "Impossible de récupérer les combinaisons pour le moment.",
       manualUnexpected: "Une erreur inattendue est survenue.",
-      uploadFailed: "Impossible de traiter le fichier Excel téléversé.",
+      uploadFailed: "Impossible de traiter le fichier de factures téléversé.",
       excelUnexpected: "Une erreur inattendue est survenue lors du traitement du fichier.",
       runSearchBeforeSave:
         "Lancez une recherche avant d'enregistrer un scénario.",
@@ -364,9 +364,9 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
     header: {
       tagline: "اعثر على تركيبة الفواتير التي تطابق هدفك",
       description:
-        "حمّل ملف إكسل أو أدخل تفاصيل الفواتير يدوياً. يقوم InvoiceMix بحساب جميع التركيبات الفريدة التي تطابق هدفك من دون إعادة استخدام نفس الفاتورة.",
+        "حمّل ملف فواتير أو أدخل تفاصيل الفواتير يدوياً. يقوم InvoiceMix بحساب جميع التركيبات الفريدة التي تطابق هدفك من دون إعادة استخدام نفس الفاتورة.",
       carousel: [
-        "ارفع ملف Excel ودع InvoiceMix يبحث عن كل تركيبة تطابق المبلغ المستهدف.",
+        "ارفع ملف Excel أو CSV أو TSV ودع InvoiceMix يبحث عن كل تركيبة تطابق المبلغ المستهدف.",
         "استخدم الإدخال اليدوي مع حدود الحد الأدنى/الأقصى والمعرفات المطلوبة للتحكم الكامل.",
         "احفظ السيناريوهات وأعد تحميلها وصدّرها لتتعاون مع فريقك المالي بسرعة.",
       ],
@@ -376,7 +376,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
     },
     sidebar: {
       lastRunTitle: "ملخص آخر بحث",
-      lastRunEmpty: "نفّذ بحثاً يدوياً أو عبر إكسل لعرض ملخص سريع هنا.",
+      lastRunEmpty: "نفّذ بحثاً يدوياً أو عبر ملف لعرض ملخص سريع هنا.",
       targetLabel: "المبلغ المستهدف",
       invoiceCountLabel: "عدد الفواتير",
       rangeLabel: "النطاق",
@@ -387,7 +387,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       tipsTitle: "نصائح",
       tips: [
         "استخدم علامة تبويب السيناريوهات المحفوظة (أو صفحة النصائح) لإعادة تحميل أي تركيبة فوراً.",
-        "بدّل بين الإدخال اليدوي ورفع Excel من خلال علامة تبويب الإجراءات أو شريط التنقل.",
+        "بدّل بين الإدخال اليدوي ورفع الملفات من خلال علامة تبويب الإجراءات أو شريط التنقل.",
         "صدّر النتائج بصيغة CSV بعد كل بحث وشاركها مع فريقك للتأكد بسرعة.",
       ],
       savedCta:
@@ -405,7 +405,7 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
           id: "workspace-primary",
           title: "إعداد مساحة العمل",
           description:
-            "حدد المبالغ المستهدفة والمعرفات المطلوبة واختر الإدخال اليدوي أو عبر إكسل.",
+            "حدد المبالغ المستهدفة والمعرفات المطلوبة واختر الإدخال اليدوي أو رفع ملف.",
         },
         {
           id: "workspace-results",
@@ -438,16 +438,16 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       optionalPlaceholder: "اختياري",
     },
     excelForm: {
-      title: "رفع Excel",
+      title: "رفع ملف",
       targetLabel: "المبلغ المستهدف",
       minLabel: "الحد الأدنى لعدد الفواتير",
       maxLabel: "الحد الأقصى لعدد الفواتير",
       requiredLabel: "معرّفات الفواتير المطلوبة",
       requiredHelper: "افصل بين المعرّفات باستخدام الفاصلة.",
-      fileLabel: "ملف الفواتير (.xlsx)",
+      fileLabel: "ملف الفواتير (.xlsx, .xls, .csv, .tsv)",
       chooseFile: "اختر ملفاً",
       changeFile: "غيّر الملف",
-      fileHint: "نقرأ الورقة الأولى ونتعامل مع الصف الأول كعناوين اختيارية.",
+      fileHint: "في Excel نقرأ الورقة الأولى. في CSV/TSV نستخدم العمود الأول للمعرفات والثاني للمبالغ.",
       selectedFileLabel: "الملف المحدد:",
       submit: "رفع وحساب",
       processing: "جارٍ المعالجة...",
@@ -500,14 +500,14 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       minPositive: "يجب أن يكون الحد الأدنى لعدد الفواتير عدداً صحيحاً موجباً.",
       maxPositive: "يجب أن يكون الحد الأقصى لعدد الفواتير عدداً صحيحاً موجباً.",
       minLessThanMax: "لا يمكن أن يكون الحد الأقصى أقل من الحد الأدنى.",
-      uploadFileRequired: "يرجى اختيار ملف ‎.xlsx يحتوي على الفواتير.",
+      uploadFileRequired: "يرجى اختيار ملف فواتير مدعوم ‎(.xlsx أو .xls أو .csv أو .tsv).",
       numbersPositive: "يجب أن تكون مبالغ الفواتير أرقاماً أكبر من صفر.",
       duplicateIdTemplate: 'معرّف الفاتورة "{{id}}" مكرر. استخدم معرّفات فريدة.',
       missingFields: "يجب أن تحتوي كل فاتورة على معرّف ومبلغ.",
       addInvoices: "أضف فاتورة واحدة على الأقل قبل البحث.",
       fetchFailed: "تعذّر جلب التركيبات حالياً.",
       manualUnexpected: "حدث خطأ غير متوقع.",
-      uploadFailed: "تعذّر معالجة ملف Excel المرفوع.",
+      uploadFailed: "تعذّر معالجة ملف الفواتير المرفوع.",
       excelUnexpected: "حدث خطأ غير متوقع أثناء معالجة الملف.",
       runSearchBeforeSave: "شغّل عملية البحث قبل حفظ السيناريو.",
       runSearchBeforeExport: "شغّل عملية البحث قبل التصدير.",

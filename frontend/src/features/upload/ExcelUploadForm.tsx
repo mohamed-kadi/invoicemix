@@ -126,7 +126,7 @@ export function ExcelUploadForm({
               id="invoice-file"
               ref={fileInputRef}
               type="file"
-              accept=".xlsx"
+              accept=".xlsx,.xls,.csv,.tsv"
               onChange={onFileChange}
               className="sr-only"
             />

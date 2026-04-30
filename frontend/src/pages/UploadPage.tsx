@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppContext } from "@/context/AppContext";
 import { ExcelUploadForm } from "@/features/upload/ExcelUploadForm";
 import { useUploadWorkspace } from "@/features/upload/useUploadWorkspace";
@@ -27,7 +26,6 @@ const UploadPage = () => {
   const text = translations;
   const sidebarText = translations.sidebar;
   const sidebarLeftText = translations.sidebarLeft;
-  const navText = translations.nav;
   const manualEntryButtonClass =
     "h-auto min-h-11 border-sky-200 bg-sky-50 px-3 py-3 whitespace-normal text-center leading-5 text-sky-900 hover:border-sky-300 hover:bg-sky-100 hover:text-sky-950";
   const actionButtonClass = "h-auto min-h-11 px-3 py-3 whitespace-normal text-center leading-5";
@@ -170,18 +168,20 @@ const UploadPage = () => {
 
   const shortcutsContent = (
     <div className={`space-y-3 text-sm text-slate-600 ${isArabic ? "text-right" : "text-left"}`}>
-      {sidebarLeftText.features.map((feature) => (
-        <Button
-          key={feature.id}
-          type="button"
-          variant="outline"
-          onClick={() => handleFeatureNavigate(feature.id)}
-          className={`h-auto w-full flex-col items-start justify-start whitespace-normal rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800 hover:border-blue-200 hover:bg-white ${isArabic ? "text-right" : "text-left"}`}
-        >
-          <div className="w-full text-sm">{feature.title}</div>
-          <p className="mt-1 w-full text-xs font-normal text-slate-500">{feature.description}</p>
-        </Button>
-      ))}
+      {sidebarLeftText.features
+        .filter((feature) => feature.id !== "workspace-scenarios")
+        .map((feature) => (
+          <Button
+            key={feature.id}
+            type="button"
+            variant="outline"
+            onClick={() => handleFeatureNavigate(feature.id)}
+            className={`h-auto w-full flex-col items-start justify-start whitespace-normal rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800 hover:border-blue-200 hover:bg-white ${isArabic ? "text-right" : "text-left"}`}
+          >
+            <div className="w-full text-sm">{feature.title}</div>
+            <p className="mt-1 w-full text-xs font-normal text-slate-500">{feature.description}</p>
+          </Button>
+        ))}
     </div>
   );
 
@@ -221,18 +221,6 @@ const UploadPage = () => {
             onRequiredIdsChange={setExcelRequiredIds}
             onFileChange={handleExcelFileChange}
           />
-
-          <Card id="workspace-scenarios">
-            <CardHeader>
-              <CardTitle>{text.saved.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-slate-500">{sidebarText.savedCta}</p>
-              <Button asChild type="button" variant="outline" className="mt-4">
-                <Link to="/manual#workspace-primary">{navText.manual}</Link>
-              </Button>
-            </CardContent>
-          </Card>
         </div>
 
         <aside className="lg:col-start-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">

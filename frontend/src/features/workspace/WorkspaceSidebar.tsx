@@ -41,7 +41,6 @@ export function WorkspaceSidebar({
           <Accordion
             type="single"
             collapsible
-            defaultValue={tabs[0]?.key}
             className="flex w-full flex-col gap-2"
           >
             {tabs.map((tab) => (
