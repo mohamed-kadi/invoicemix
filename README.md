@@ -9,6 +9,12 @@
 InvoiceMix helps finance teams reconcile payments, deposits, and grouped invoices by finding every unique invoice mix that reaches a specific total.
 
 <p>
+  <a href="https://invoice-mix.netlify.app">
+    <img alt="Live demo" src="https://img.shields.io/badge/live%20demo-invoice--mix.netlify.app-2563eb?style=for-the-badge">
+  </a>
+  <a href="https://github.com/mohamed-kadi/invoicemix/actions/workflows/ci.yml">
+    <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/mohamed-kadi/invoicemix/ci.yml?branch=main&label=CI&style=for-the-badge">
+  </a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-16a34a?style=for-the-badge">
   <img alt="Java 17" src="https://img.shields.io/badge/Java-17-2563eb?style=for-the-badge">
   <img alt="Spring Boot 3.4" src="https://img.shields.io/badge/Spring%20Boot-3.4-22c55e?style=for-the-badge">
@@ -24,6 +30,7 @@ InvoiceMix helps finance teams reconcile payments, deposits, and grouped invoice
 </p>
 
 <p>
+  <a href="https://invoice-mix.netlify.app">Live Demo</a> |
   <a href="#quick-start">Quick Start</a> |
   <a href="#features">Features</a> |
   <a href="#supported-files">Supported Files</a> |
@@ -40,10 +47,12 @@ InvoiceMix helps finance teams reconcile payments, deposits, and grouped invoice
 ## Table Of Contents
 
 - [Overview](#overview)
+- [Live Demo](#live-demo)
 - [Features](#features)
 - [Supported Files](#supported-files)
 - [Tech Stack](#tech-stack)
 - [Quick Start](#quick-start)
+- [Docker Compose](#docker-compose)
 - [User Workflows](#user-workflows)
 - [API Reference](#api-reference)
 - [Search Limits](#search-limits)
@@ -64,6 +73,14 @@ The application supports two main workflows:
 | File upload | Spreadsheet exports from finance systems | `.xlsx`, `.xls`, `.csv`, or `.tsv` files |
 
 The backend is a Spring Boot API that validates invoices, parses files, and runs the combination search. The frontend is a React + Vite workspace with manual entry, upload, saved scenarios, and CSV export.
+
+## Live Demo
+
+Try InvoiceMix in the browser:
+
+```txt
+https://invoice-mix.netlify.app
+```
 
 ## Features
 
@@ -106,15 +123,44 @@ INV-009,1320.00
 | File parsing | Apache POI, CSV/TSV parser support |
 | Frontend | React 19, Vite 6, TypeScript |
 | UI | Tailwind CSS, Radix UI, Lucide icons |
+| Tooling | Docker Compose, GitHub Actions CI |
 | Testing and checks | Maven tests, ESLint, Vite build |
 
 ## Quick Start
 
 ### Prerequisites
 
-- Java 17+
-- Node.js 18+, 20+, or 22+
-- npm
+- Docker Desktop or Docker Engine with the Compose plugin for the one-command setup.
+- Java 17+, Node.js 18+/20+/22+, and npm for manual development.
+
+### Docker Compose
+
+Run the full application with one command:
+
+```bash
+docker compose up --build
+```
+
+Then open:
+
+```txt
+http://localhost:5173
+```
+
+The Compose setup starts:
+
+| Service | Local URL |
+| --- | --- |
+| Frontend | `http://localhost:5173` |
+| Backend API | `http://localhost:8080` |
+
+Stop the stack:
+
+```bash
+docker compose down
+```
+
+Use the manual setup below when actively developing backend or frontend code.
 
 ### Run The Backend
 
