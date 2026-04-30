@@ -9,6 +9,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       about: "About",
       tips: "Tips",
       languageLabel: "Language",
+      openMenuLabel: "Open navigation menu",
+      closeMenuLabel: "Close navigation menu",
     },
     languages: { en: "English", fr: "Français", ar: "العربية" },
     header: {
@@ -179,6 +181,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       about: "À propos",
       tips: "Conseils",
       languageLabel: "Langue",
+      openMenuLabel: "Ouvrir le menu de navigation",
+      closeMenuLabel: "Fermer le menu de navigation",
     },
     languages: { en: "English", fr: "Français", ar: "العربية" },
     header: {
@@ -359,6 +363,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
       about: "حول",
       tips: "نصائح",
       languageLabel: "اللغة",
+      openMenuLabel: "فتح قائمة التنقل",
+      closeMenuLabel: "إغلاق قائمة التنقل",
     },
     languages: { en: "English", fr: "Français", ar: "العربية" },
     header: {

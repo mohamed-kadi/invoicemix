@@ -1,4 +1,4 @@
-import { Globe, LogOut } from "lucide-react";
+import { Globe, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import brandLogo from "@/assets/invoicemix-logo.svg";
@@ -9,6 +9,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { clearSession, loadSession, type SessionUser } from "@/utils/auth";
@@ -33,6 +34,7 @@ export function NavBar() {
   const location = useLocation();
   const [authMode, setAuthMode] = useState<AuthMode>(null);
   const [sessionUser, setSessionUser] = useState<SessionUser | null>(() => loadSession());
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const currentPath = location.pathname;
   const text = translations.nav;
@@ -42,6 +44,7 @@ export function NavBar() {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setAuthMode(null);
+        setIsMobileMenuOpen(false);
       }
     };
 
@@ -51,9 +54,19 @@ export function NavBar() {
     };
   }, []);
 
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [currentPath]);
+
   const handleSignOut = () => {
     clearSession();
     setSessionUser(null);
+    setIsMobileMenuOpen(false);
+  };
+
+  const openAuthDialog = (mode: Exclude<AuthMode, null>) => {
+    setAuthMode(mode);
+    setIsMobileMenuOpen(false);
   };
 
   return (
@@ -101,7 +114,7 @@ export function NavBar() {
 
             <div
               className={cn(
-                "flex flex-wrap items-center gap-1 sm:gap-2",
+                "hidden flex-wrap items-center gap-1 sm:gap-2 md:flex",
                 isArabic ? "justify-end text-right" : "justify-start",
                 hasDesktopRail && "lg:col-start-2 lg:pl-6"
               )}
@@ -131,26 +144,28 @@ export function NavBar() {
                 hasDesktopRail && "lg:col-start-3 lg:pr-4"
               )}
             >
-              {sessionUser ? (
-                <>
-                  <Badge variant="secondary" className="hidden normal-case tracking-normal sm:inline-flex">
-                    {sessionUser.name}
-                  </Badge>
-                  <Button type="button" variant="outline" size="sm" onClick={handleSignOut}>
-                    <LogOut className="h-3.5 w-3.5" />
-                    Sign out
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button type="button" variant="outline" size="sm" onClick={() => setAuthMode("sign-in")}>
-                    Sign in
-                  </Button>
-                  <Button type="button" size="sm" onClick={() => setAuthMode("sign-up")}>
-                    Sign up
-                  </Button>
-                </>
-              )}
+              <div className="hidden items-center gap-2 md:flex">
+                {sessionUser ? (
+                  <>
+                    <Badge variant="secondary" className="hidden normal-case tracking-normal sm:inline-flex">
+                      {sessionUser.name}
+                    </Badge>
+                    <Button type="button" variant="outline" size="sm" onClick={handleSignOut}>
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button type="button" variant="outline" size="sm" onClick={() => openAuthDialog("sign-in")}>
+                      Sign in
+                    </Button>
+                    <Button type="button" size="sm" onClick={() => openAuthDialog("sign-up")}>
+                      Sign up
+                    </Button>
+                  </>
+                )}
+              </div>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -175,6 +190,90 @@ export function NavBar() {
                       {translations.languages[code]}
                     </DropdownMenuCheckboxItem>
                   ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={isMobileMenuOpen ? text.closeMenuLabel : text.openMenuLabel}
+                    aria-expanded={isMobileMenuOpen}
+                    className="rounded-full md:hidden"
+                  >
+                    {isMobileMenuOpen ? (
+                      <X className="h-4 w-4" />
+                    ) : (
+                      <Menu className="h-4 w-4" />
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align={isArabic ? "start" : "end"}
+                  className="w-[min(calc(100vw-2rem),18rem)] p-2 md:hidden"
+                >
+                  <div className="grid gap-1">
+                    {NAV_ITEMS.map((item) => (
+                      <DropdownMenuItem
+                        key={`mobile-${item.path}`}
+                        asChild
+                        className={cn(
+                          "h-10 cursor-pointer rounded-xl px-3 font-medium",
+                          currentPath === item.path &&
+                            "bg-blue-50 text-blue-700 focus:bg-blue-50 focus:text-blue-700"
+                        )}
+                      >
+                        <Link
+                          to={item.path}
+                          aria-current={currentPath === item.path ? "page" : undefined}
+                        >
+                          {text[item.labelKey]}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </div>
+
+                  <div className="mt-2 border-t border-slate-100 pt-2">
+                    {sessionUser ? (
+                      <div className="grid gap-2">
+                        <p className="truncate px-3 text-sm font-semibold text-slate-700">
+                          {sessionUser.name}
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleSignOut}
+                          className="w-full justify-start rounded-xl"
+                        >
+                          <LogOut className="h-3.5 w-3.5" />
+                          Sign out
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openAuthDialog("sign-in")}
+                          className="rounded-xl"
+                        >
+                          Sign in
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => openAuthDialog("sign-up")}
+                          className="rounded-xl"
+                        >
+                          Sign up
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>

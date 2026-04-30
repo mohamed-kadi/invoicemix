@@ -8,6 +8,8 @@ export type Translation = {
     about: string;
     tips: string;
     languageLabel: string;
+    openMenuLabel: string;
+    closeMenuLabel: string;
   };
   languages: Record<Language, string>;
   header: {
