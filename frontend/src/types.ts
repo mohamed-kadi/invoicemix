@@ -2,7 +2,8 @@ export type Language = "en" | "fr" | "ar";
 
 export type Translation = {
   nav: {
-    features: string;
+    home: string;
+    manual: string;
     upload: string;
     about: string;
     tips: string;

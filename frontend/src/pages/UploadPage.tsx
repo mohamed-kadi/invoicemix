@@ -118,7 +118,7 @@ const UploadPage = () => {
   const actionsContent = (
     <div className={`flex flex-col gap-3 ${isArabic ? "items-stretch text-right" : "text-left"}`}>
       <Button asChild type="button" variant="outline" className={manualEntryButtonClass}>
-        <Link to="/#workspace-primary">{text.manualForm.title}</Link>
+        <Link to="/manual#workspace-primary">{text.manualForm.title}</Link>
       </Button>
       <Button
         type="button"
@@ -161,7 +161,7 @@ const UploadPage = () => {
               amountText={amountText}
               text={text.saved}
               isArabic={isArabic}
-              loadLinkTo="/#workspace-primary"
+              loadLinkTo="/manual#workspace-primary"
             />
           );
         })}
@@ -229,7 +229,7 @@ const UploadPage = () => {
             <CardContent>
               <p className="text-sm text-slate-500">{sidebarText.savedCta}</p>
               <Button asChild type="button" variant="outline" className="mt-4">
-                <Link to="/#workspace-primary">{navText.features}</Link>
+                <Link to="/manual#workspace-primary">{navText.manual}</Link>
               </Button>
             </CardContent>
           </Card>
@@ -249,7 +249,7 @@ const UploadPage = () => {
             navigationActions={[
               {
                 label: text.manualForm.title,
-                to: "/#workspace-primary",
+                to: "/manual#workspace-primary",
                 className: manualEntryButtonClass,
               },
               {

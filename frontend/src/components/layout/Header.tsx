@@ -11,32 +11,40 @@ export function Header() {
   const text = translations.header;
   const location = useLocation();
   const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
-  const hasDesktopRail = normalizedPath === "/" || normalizedPath === "/upload";
   const slides = text.carousel && text.carousel.length > 0 ? text.carousel : [];
   const slidesSignature = slides.length > 0 ? slides.join("|") : "static";
   const [activeSlide, setActiveSlide] = useState(0);
   const currentSlideIndex = slides.length > 0 ? activeSlide % slides.length : 0;
 
-  useEffect(() => {
-    setActiveSlide(0);
-  }, [slidesSignature]);
+  const isHomePage = normalizedPath === "/";
 
   useEffect(() => {
-    if (slides.length <= 1) {
+    if (!isHomePage) {
+      return;
+    }
+    setActiveSlide(0);
+  }, [isHomePage, slidesSignature]);
+
+  useEffect(() => {
+    if (!isHomePage || slides.length <= 1) {
       return undefined;
     }
     const timer = window.setTimeout(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
     return () => window.clearTimeout(timer);
-  }, [activeSlide, slides.length, slidesSignature]);
+  }, [activeSlide, isHomePage, slides.length, slidesSignature]);
+
+  if (!isHomePage) {
+    return null;
+  }
 
   return (
     <header className="border-b border-white/60 bg-transparent">
       <div
         className={cn(
-          "mx-0 w-full px-4 py-4 text-center sm:px-6 sm:py-5 lg:px-4",
-          hasDesktopRail ? "lg:ml-[252px] lg:w-[calc(100%-252px)]" : "max-w-[1320px]"
+          "mx-auto w-full px-4 py-4 text-center sm:px-6 sm:py-5 lg:px-4",
+          "max-w-[1320px]"
         )}
       >
         <div className={cn("mx-auto max-w-3xl space-y-3", isArabic ? "text-right" : "text-center")}>

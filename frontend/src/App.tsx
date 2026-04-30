@@ -6,6 +6,7 @@ import { NavBar } from "@/components/layout/NavBar";
 import { AppProviders, useAppContext } from "@/context/AppContext";
 
 const FeaturesPage = lazy(() => import("@/pages/FeaturesPage"));
+const HomePage = lazy(() => import("@/pages/HomePage"));
 const UploadPage = lazy(() => import("@/pages/UploadPage"));
 const AboutPage = lazy(() => import("@/pages/AboutPage"));
 const TipsPage = lazy(() => import("@/pages/TipsPage"));
@@ -24,7 +25,8 @@ function RoutedApp() {
       <Header />
       <Suspense fallback={<div className="p-8 text-center text-slate-500">Loading...</div>}>
         <Routes>
-          <Route path="/" element={<FeaturesPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/manual" element={<FeaturesPage />} />
           <Route path="/upload" element={<UploadPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/tips" element={<TipsPage />} />

@@ -17,7 +17,8 @@ import type { Language } from "@/types";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { path: "/", labelKey: "features" as const },
+  { path: "/", labelKey: "home" as const },
+  { path: "/manual", labelKey: "manual" as const },
   { path: "/upload", labelKey: "upload" as const },
   { path: "/about", labelKey: "about" as const },
   { path: "/tips", labelKey: "tips" as const },
@@ -35,7 +36,7 @@ export function NavBar() {
 
   const currentPath = location.pathname;
   const text = translations.nav;
-  const hasDesktopRail = currentPath === "/" || currentPath === "/upload";
+  const hasDesktopRail = currentPath === "/manual" || currentPath === "/upload";
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {

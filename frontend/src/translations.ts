@@ -3,7 +3,8 @@ import type { Translation } from "./types";
 export const translations: Record<"en" | "fr" | "ar", Translation> = {
   en: {
     nav: {
-      features: "Features",
+      home: "Home",
+      manual: "Manual",
       upload: "Upload",
       about: "About",
       tips: "Tips",
@@ -172,7 +173,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
   },
   fr: {
     nav: {
-      features: "Fonctionnalités",
+      home: "Accueil",
+      manual: "Manuel",
       upload: "Téléversement",
       about: "À propos",
       tips: "Conseils",
@@ -351,7 +353,8 @@ export const translations: Record<"en" | "fr" | "ar", Translation> = {
   },
   ar: {
     nav: {
-      features: "الخصائص",
+      home: "الرئيسية",
+      manual: "يدوي",
       upload: "التحميل",
       about: "حول",
       tips: "نصائح",

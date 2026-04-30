@@ -8,7 +8,7 @@ export function Footer() {
   const footer = translations.footer;
   const year = new Date().getFullYear();
   const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
-  const hasDesktopRail = normalizedPath === "/" || normalizedPath === "/upload";
+  const hasDesktopRail = normalizedPath === "/manual" || normalizedPath === "/upload";
 
   return (
     <footer className="border-t border-white/70 bg-white/70 backdrop-blur-sm">
