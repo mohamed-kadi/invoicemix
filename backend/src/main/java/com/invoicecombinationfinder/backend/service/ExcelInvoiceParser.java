@@ -13,19 +13,28 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Component
 public class ExcelInvoiceParser {
 
         private static final String XLSX_EXTENSION = ".xlsx";
+        private static final String NUMBERS_EXTENSION = ".numbers";
+        private static final String NUMBERS_UNSUPPORTED_MESSAGE =
+                "Apple Numbers files are not supported directly. Export the spreadsheet as .xlsx and upload the exported Excel file.";
+        private static final String XLSX_ONLY_MESSAGE = "Only .xlsx Excel files are supported.";
 
         public List<InvoiceInput> parse(MultipartFile file) {
                 if (file == null || file.isEmpty()) {
                         throw new IllegalArgumentException("Uploaded file is empty.");
                 }
                 String filename = file.getOriginalFilename();
-                if (filename == null || !filename.toLowerCase().endsWith(XLSX_EXTENSION)) {
-                        throw new IllegalArgumentException("Only .xlsx Excel files are supported.");
+                String lowerCaseFilename = filename == null ? "" : filename.toLowerCase(Locale.ROOT);
+                if (lowerCaseFilename.endsWith(NUMBERS_EXTENSION)) {
+                        throw new IllegalArgumentException(NUMBERS_UNSUPPORTED_MESSAGE);
+                }
+                if (!lowerCaseFilename.endsWith(XLSX_EXTENSION)) {
+                        throw new IllegalArgumentException(XLSX_ONLY_MESSAGE);
                 }
 
                 try (InputStream inputStream = file.getInputStream();
@@ -87,10 +96,52 @@ public class ExcelInvoiceParser {
         }
 
         private BigDecimal parseAmount(String value, int rowNumber) {
+                String normalizedValue = normalizeAmount(value);
                 try {
-                        return new BigDecimal(value);
+                        return new BigDecimal(normalizedValue);
                 } catch (NumberFormatException exception) {
                         throw new IllegalArgumentException("Invalid amount at row " + rowNumber + ": " + value);
                 }
+        }
+
+        private String normalizeAmount(String value) {
+                String normalizedValue = value.trim()
+                        .replace("\u00A0", "")
+                        .replace("\u202F", "")
+                        .replace(" ", "")
+                        .replace("'", "")
+                        .replaceAll("\\p{Sc}", "");
+
+                int lastCommaIndex = normalizedValue.lastIndexOf(',');
+                int lastDotIndex = normalizedValue.lastIndexOf('.');
+
+                if (lastCommaIndex >= 0 && lastDotIndex >= 0) {
+                        if (lastCommaIndex > lastDotIndex) {
+                                return normalizedValue.replace(".", "").replace(",", ".");
+                        }
+                        return normalizedValue.replace(",", "");
+                }
+
+                if (lastCommaIndex >= 0) {
+                        return normalizeCommaSeparatedAmount(normalizedValue);
+                }
+
+                return normalizedValue;
+        }
+
+        private String normalizeCommaSeparatedAmount(String value) {
+                if (value.indexOf(',') != value.lastIndexOf(',')) {
+                        return value.replace(",", "");
+                }
+
+                int commaIndex = value.indexOf(',');
+                int digitsAfterSeparator = value.length() - commaIndex - 1;
+                int digitsBeforeSeparator = commaIndex;
+
+                if (digitsBeforeSeparator > 0 && digitsAfterSeparator == 3) {
+                        return value.replace(",", "");
+                }
+
+                return value.replace(",", ".");
         }
 }

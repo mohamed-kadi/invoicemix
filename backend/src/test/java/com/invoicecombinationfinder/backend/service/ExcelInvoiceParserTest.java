@@ -33,6 +33,48 @@ class ExcelInvoiceParserTest {
         }
 
         @Test
+        void parsesAmountsWithThousandsSeparators() throws IOException {
+                MockMultipartFile file = createWorkbookFile(new String[][]{
+                        {"Invoice ID", "Amount"},
+                        {"N\u00B0127-25", "3,564.00"},
+                        {"N\u00B0126-25", "2,040.00"}
+                });
+
+                List<InvoiceInput> invoices = parser.parse(file);
+
+                assertEquals("N\u00B0127-25", invoices.get(0).id());
+                assertEquals(new BigDecimal("3564.00"), invoices.get(0).amount());
+                assertEquals(new BigDecimal("2040.00"), invoices.get(1).amount());
+        }
+
+        @Test
+        void parsesFormattedNumericAmountsWithThousandsSeparators() throws IOException {
+                MockMultipartFile file = createFormattedWorkbookFile();
+
+                List<InvoiceInput> invoices = parser.parse(file);
+
+                assertEquals("N\u00B0127-25", invoices.get(0).id());
+                assertEquals(new BigDecimal("3564.00"), invoices.get(0).amount());
+        }
+
+        @Test
+        void rejectsAppleNumbersFilesWithExportMessage() {
+                MockMultipartFile file = new MockMultipartFile(
+                        "file",
+                        "23.numbers",
+                        "application/vnd.apple.numbers",
+                        "dummy".getBytes()
+                );
+
+                IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> parser.parse(file));
+
+                assertEquals(
+                        "Apple Numbers files are not supported directly. Export the spreadsheet as .xlsx and upload the exported Excel file.",
+                        exception.getMessage()
+                );
+        }
+
+        @Test
         void rejectsMissingData() throws IOException {
                 MockMultipartFile file = createWorkbookFile(new String[][]{
                         {"Invoice ID", "Amount"},
@@ -54,6 +96,33 @@ class ExcelInvoiceParserTest {
                                         row.createCell(j).setCellValue(rows[i][j]);
                                 }
                         }
+                        workbook.write(outputStream);
+                        return new MockMultipartFile(
+                                "file",
+                                "invoices.xlsx",
+                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                outputStream.toByteArray()
+                        );
+                }
+        }
+
+        private MockMultipartFile createFormattedWorkbookFile() throws IOException {
+                try (var workbook = new XSSFWorkbook();
+                     var outputStream = new ByteArrayOutputStream()) {
+                        var sheet = workbook.createSheet("Invoices");
+                        var header = sheet.createRow(0);
+                        header.createCell(0).setCellValue("Invoice ID");
+                        header.createCell(1).setCellValue("Amount");
+
+                        var amountStyle = workbook.createCellStyle();
+                        amountStyle.setDataFormat(workbook.createDataFormat().getFormat("#,##0.00"));
+
+                        var row = sheet.createRow(1);
+                        row.createCell(0).setCellValue("N\u00B0127-25");
+                        var amountCell = row.createCell(1);
+                        amountCell.setCellValue(3564);
+                        amountCell.setCellStyle(amountStyle);
+
                         workbook.write(outputStream);
                         return new MockMultipartFile(
                                 "file",
