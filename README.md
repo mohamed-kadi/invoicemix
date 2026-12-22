@@ -4,9 +4,9 @@
 
 # InvoiceMix
 
-### Finance workflow studio for matching invoice combinations to a target amount.
+### Match a payment to a group of invoices
 
-InvoiceMix helps finance teams reconcile payments, deposits, and grouped invoices by finding every unique invoice mix that reaches a specific total.
+InvoiceMix helps finance teams reconcile payments, deposits, and grouped invoices by finding exact invoice combinations or matches within an optional amount tolerance.
 
 <p>
   <a href="https://invoice-mix.netlify.app">
@@ -54,8 +54,11 @@ InvoiceMix helps finance teams reconcile payments, deposits, and grouped invoice
 - [Quick Start](#quick-start)
 - [Docker Compose](#docker-compose)
 - [User Workflows](#user-workflows)
+- [Project Structure](#project-structure)
 - [API Reference](#api-reference)
 - [Search Limits](#search-limits)
+- [API limits and browser origins](#api-limits-and-browser-origins)
+- [Local benchmark](#local-benchmark)
 - [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
@@ -74,6 +77,12 @@ The application supports two main workflows:
 
 The backend is a Spring Boot API that validates invoices, parses files, and runs the combination search. The frontend is a React + Vite workspace with manual entry, upload, saved scenarios, and CSV export.
 
+### Guest workspace and data handling
+
+There are no accounts or access controls. Choosing a file immediately sends it to the configured API for preview. Submitting uploads it again for matching. Manual searches send the entered values. Use sample data on public deployments. Run both services locally to keep processing on your machine.
+
+**Save scenario** stores the last completed search inputs, including invoice IDs and amounts, in this browser profile under `invoice-mix-scenarios`. Anyone using that profile can reopen them. Delete individual scenarios in Manual or clear site data to remove them all. Loading a scenario runs the search again. On startup the app removes the previous demo's local user and session records when storage is accessible.
+
 ## Live Demo
 
 Try InvoiceMix in the browser:
@@ -87,6 +96,9 @@ https://invoice-mix.netlify.app
 | Feature | Description |
 | --- | --- |
 | Exact target matching | Finds every unique invoice combination that adds up to the requested target. |
+| Optional tolerance | Includes totals within a fixed amount above or below the target. Leave blank for exact matching. |
+| Import preview | Inspect up to six source rows and select distinct ID and amount columns. |
+| Duplicate checks | Highlights duplicate manual IDs and reports conflicting file row numbers during search. |
 | No invoice reuse | Prevents the same invoice from appearing twice in one combination. |
 | Min and max invoice counts | Restrict results to combinations with a specific number of invoices. |
 | Required invoice IDs | Force one or more IDs to appear in every returned combination. |
@@ -101,8 +113,8 @@ https://invoice-mix.netlify.app
 | --- | --- | --- |
 | Excel workbook | `.xlsx` | Parses the first worksheet. |
 | Legacy Excel workbook | `.xls` | Parses the first worksheet. |
-| CSV | `.csv` | Uses the first column as invoice ID and the second column as amount. |
-| TSV | `.tsv` | Uses the first column as invoice ID and the second column as amount. |
+| CSV | `.csv` | Select columns in the preview. Defaults to ID first and amount second. |
+| TSV | `.tsv` | Select columns in the preview. Defaults to ID first and amount second. |
 
 Apple Numbers files (`.numbers`) are not parsed directly. Export them as `.xlsx`, `.xls`, `.csv`, or `.tsv` before uploading.
 
@@ -124,14 +136,14 @@ INV-009,1320.00
 | Frontend | React 19, Vite 6, TypeScript |
 | UI | Tailwind CSS, Radix UI, Lucide icons |
 | Tooling | Docker Compose, GitHub Actions CI |
-| Testing and checks | Maven tests, ESLint, Vite build |
+| Testing and checks | Maven tests, ESLint, Vite build, Playwright |
 
 ## Quick Start
 
 ### Prerequisites
 
 - Docker Desktop or Docker Engine with the Compose plugin for the one-command setup.
-- Java 17+, Node.js 18+/20+/22+, and npm for manual development.
+- Java 17 and Node.js 22 with npm match the CI environment.
 
 ### Docker Compose
 
@@ -186,7 +198,7 @@ cd backend
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -202,19 +214,44 @@ If the backend runs somewhere else, create `frontend/.env`:
 VITE_API_BASE_URL=http://localhost:8080
 ```
 
-Frontend checks:
+Run the frontend checks from the repository root. Install Chromium once per Playwright version.
 
 ```bash
 cd frontend
 npm run lint
 npm run build
+npx playwright install chromium
+npm test
 ```
+
+Playwright serves the built `dist` directory on port 4189. Rebuild after edits. The default suite checks keyboard navigation and runs axe-core WCAG 2.0/2.1 A and AA rules on all five pages. It stubs search responses and skips the two live tests. Automated checks cover selected page states. Manual screen reader and device testing remain necessary. To use installed Chrome on macOS or Linux, run `PW_CHANNEL=chrome npm test` instead of installing Chromium and running the last command.
+
+### Live browser tests
+
+Start the local API in a separate terminal with `cd backend && PORT=8197 ./mvnw spring-boot:run`. From the repository root, run the following in a POSIX shell with Playwright Chromium installed.
+
+```bash
+cd frontend
+VITE_API_BASE_URL=http://127.0.0.1:8197 npm run build
+LIVE_API=1 npm test
+npm run build
+```
+
+The live tests use synthetic invoice data. They exercise manual entry, exact and tolerance searches, CSV export, mapped uploads and duplicate rejection. The last build restores the usual API configuration. The API URL is compiled into the frontend at build time.
 
 ## User Workflows
 
 ### Home
 
-The home page is intentionally minimal. Users choose between manual entry, file upload, and guidance before entering the full workspace.
+Choose **Manual** or **Upload**. The top bar keeps both workflows and the language selector available on every page. Tips and About are in the footer.
+
+For a quick check, enter a target of 150 and three invoices worth 70, 80 and 50 with distinct IDs. The only match is 70 + 80. Open **Optional filters** and require the ID of the 50 invoice to see a completed search with zero matches.
+
+For a payment of 150.00, a tolerance of 0.05 includes 149.95 through 150.05, including both endpoints. Blank or zero means exact. The tolerance is an absolute amount in the same currency. Results retain search order. Saved scenarios retain the tolerance. CSV export reapplies it and lists the actual totals.
+
+Both forms support minimum and maximum invoice counts and comma-separated required IDs. Results appear in groups of 25. **Show more** reveals additional matches. **Export CSV** reruns the last successful request and exports all matches, including those outside the visible group. On smaller screens the results and workspace tools follow the form.
+
+**Cancel** aborts the browser request and keeps your inputs. Navigating away also aborts the request. The server may continue processing until completion or its work limit.
 
 ### Manual Entry
 
@@ -225,12 +262,14 @@ Manual entry is useful when the invoice list is small or when every ID and amoun
 
 ### File Upload
 
-File upload is useful when invoices already exist in a spreadsheet or finance-system export. The parser reads:
+Choose a file and inspect the preview before submitting. The parser uses the following sources.
 
 - The first worksheet for `.xlsx` and `.xls`.
-- The first two columns for `.csv` and `.tsv`.
+- One physical line per row for UTF-8 CSV and TSV files.
 
-For CSV files, quote amounts that contain commas:
+Set **First row contains headings** as appropriate. Automatic detection recognizes common English ID and amount headings in the first two columns. Map the invoice ID and amount using the numbered selectors. The preview shows the selected cells before amount normalization. Validation of all selected rows runs on submit. IDs must be unique after trimming and are case-sensitive. Equal amounts with distinct IDs are valid.
+
+Keep a consistent column count and quote comma-containing CSV values. Additional numeric fields stay separate. Every nonblank CSV or TSV row must have the same number of columns as the first nonblank row. Save as UTF-8. Use doubled quotes inside quoted fields. Multiline fields are unsupported. An unquoted thousands separator can introduce an unintended extra column. The parser reads `1,234` as 1234 and `1,23` as 1.23. Use `1.234` for one and 234 thousandths. Use plain decimal amounts without grouping whenever possible. Excel imports use formatted cell values, so ensure the displayed amount includes the intended digits.
 
 ```csv
 Invoice ID,Amount
@@ -241,15 +280,22 @@ INV-001,"3,564.00"
 
 ```txt
 backend/
+  src/main/java/.../config         Browser origins and request limits
   src/main/java/.../controller     API endpoints
   src/main/java/.../service        Combination search and file parsing
   src/test/java                    Backend tests
 
+scripts/benchmark.py               Local API benchmark
+
 frontend/
+  tests                            Playwright browser regression tests
   src/pages                        Route-level pages
+  src/context                      Language, saved scenarios and last request
+  src/services                     HTTP requests and CSV download
+  src/features/home                Home introduction
   src/features/manual              Manual invoice workflow
   src/features/upload              File upload workflow
-  src/features/workspace           Shared workspace UI
+  src/features/workspace           Shared fields, cancellation, results and layout
   src/components                   Shared layout and UI components
 ```
 
@@ -257,13 +303,14 @@ frontend/
 
 ### `POST /api/combinations`
 
-Find combinations from JSON input.
+Send the target, invoice amounts and optional non-negative `tolerance` as decimal strings to preserve precision. JSON numbers are accepted for compatibility. The browser uses the response’s `decimalAmounts` strings for totals, scenarios and exports. The legacy `invoiceAmounts` map contains JSON numbers. Use plain decimals with up to 30 integer digits and 12 fractional digits.
 
 Request:
 
 ```json
 {
-  "target": 150,
+  "target": "150",
+  "tolerance": "0",
   "minInvoices": 1,
   "maxInvoices": 3,
   "requiredInvoiceIds": ["INV-001"],
@@ -281,10 +328,10 @@ Response:
 ```json
 {
   "combinations": [
-    ["INV-003", "INV-004"],
     ["INV-001", "INV-002"]
   ],
-  "combinationCount": 2,
+  "combinationCount": 1,
+  "decimalAmounts": { "INV-001": "70", "INV-002": "80", "INV-003": "50", "INV-004": "100" },
   "invoiceAmounts": {
     "INV-001": 70,
     "INV-002": 80,
@@ -293,6 +340,10 @@ Response:
   }
 }
 ```
+
+### `POST /api/combinations/preview`
+
+Send multipart field `file`. Returns `rows` (up to six nonblank rows, including any heading), `columns` (maximum width) and `header` (a suggested boolean). Preview and upload accept up to 1,001 nonblank rows including headings and 256 columns. Search limits still apply to invoice rows.
 
 ### `POST /api/combinations/upload`
 
@@ -304,6 +355,10 @@ Multipart fields:
 | --- | --- | --- |
 | `target` | Yes | Numeric value greater than zero. |
 | `file` | Yes | `.xlsx`, `.xls`, `.csv`, or `.tsv` file. |
+| `idColumn` | No | One-based ID column, default 1. |
+| `amountColumn` | No | One-based amount column, default 2. |
+| `header` | No | Set true to skip the first nonblank row or false to include it. Omit for detection. |
+| `tolerance` | No | Absolute amount, default 0. |
 | `minInvoices` | No | Positive integer minimum invoice count. |
 | `maxInvoices` | No | Positive integer maximum invoice count. |
 | `requiredIds` | No | Optional repeated field for required invoice IDs. |
@@ -320,6 +375,40 @@ The backend includes guardrails to prevent very large requests from producing ex
 | --- | --- | --- |
 | `APP_SEARCH_MAX_INVOICES_PER_REQUEST` | `80` | Maximum invoices accepted in one request. |
 | `APP_SEARCH_MAX_COMBINATION_RESULTS` | `10000` | Maximum combinations returned by one search. |
+| `APP_SEARCH_MAX_NODES` | `1000000` | Maximum recursive search visits per request, including the root. |
+
+The search skips branches that cannot reach the target or meet the count and required-ID filters. The node budget limits search work, not upload parsing, elapsed time or concurrent requests. Configure positive integers in the backend environment. With Compose, add overrides to the backend service environment and recreate the container.
+
+A completed search with no matches returns HTTP 200 and `combinationCount: 0`. Exceeding the result or work limit returns HTTP 400 with a `message` and no partial results. Narrow the invoice list or filters and retry. The same limits apply to export.
+
+## API limits and browser origins
+
+Each Spring process applies these defaults to POST requests under `/api/**`, including previews and exports.
+
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `APP_API_REQUESTS_PER_MINUTE` | 60 | Fixed UTC minute per remote IP. A new window clears the counters. |
+| `APP_API_MAX_CONCURRENT` | 4 | Maximum simultaneous synchronous controller requests across clients. |
+| `APP_API_ORIGINS` | See below | Comma-separated browser origins. An override replaces the entire list. |
+
+Allowed origins include HTTP localhost and 127.0.0.1 on ports 5173 and 4173, the Playwright preview at `http://127.0.0.1:4189`, and `https://invoice-mix.netlify.app`. For another frontend, set the exact scheme, hostname and port, without a path or trailing slash. CORS controls browser access. The API remains public.
+
+A busy server returns HTTP 429 with a JSON message and a `Retry-After` delay in seconds. Busy requests count against the minute quota. Preflight requests are exempt. Each process tracks up to 10,000 addresses per minute. At capacity, requests from additional addresses wait for the next window.
+
+These limits apply after multipart parsing. Spring limits uploads to 1 MiB per file and 2 MiB per multipart request. Use a gateway to limit incoming bodies, including JSON, and coordinate traffic across replicas. Behind a proxy, clients may share a quota because the app uses the remote address exposed by the servlet container. Configure trusted proxy handling at deployment and verify it before relying on per-client limits.
+
+## Local benchmark
+
+With a fresh API running on port 8197 using default limits, run `python3 scripts/benchmark.py` from the repository root. This sends 40 sequential localhost requests with synthetic invoices. Avoid running twice in the same rate-limit window. Each case discards two warm-ups and reports eight samples, measuring HTTP response time including body transfer.
+
+| Case | Expected outcome | Local median | Local maximum |
+| --- | --- | ---: | ---: |
+| 80 invoices, target above total | 0 matches | 10.96 ms | 15.22 ms |
+| 80 invoices, all pairs | 3,160 matches | 9.51 ms | 21.10 ms |
+| Same pairs, one required ID | 79 matches | 2.60 ms | 3.29 ms |
+| 32 unit invoices, target 16.50 | HTTP 400, work budget exhausted | 114.42 ms | 126.76 ms |
+
+These figures are a single local run. They exclude UI rendering, spreadsheet parsing and concurrent load. Use them as a smoke check only.
 
 ## Deployment
 
@@ -355,7 +444,7 @@ Set the frontend API URL:
 VITE_API_BASE_URL=https://your-backend-name.onrender.com
 ```
 
-For React Router refresh support, add `frontend/public/_redirects`:
+React Router refresh support is included in `frontend/public/_redirects`:
 
 ```txt
 /* /index.html 200
@@ -378,15 +467,13 @@ Planned or possible improvements:
 
 - Drag-and-drop file upload.
 - Multiple-file upload with duplicate-ID detection across files.
-- Preview table before running the search.
-- Custom column mapping instead of requiring ID and amount in the first two columns.
 - Multiple worksheet support with sheet selection.
 - Currency labels and locale-aware number formatting options.
 - User accounts with cloud-saved scenarios.
 - Team workspaces for shared saved scenarios.
 - Advanced filters such as date range, customer, status, or invoice category.
-- Partial-match mode for finding combinations near a target.
-- Progress indicators and cancel support for large searches.
+- Partial payments and credit notes.
+- Server-side job cancellation and progress reporting.
 - Audit-friendly exports with filters, target, timestamp, and source filename.
 - API authentication for production deployments.
 - Import validation reports that list skipped or malformed rows.

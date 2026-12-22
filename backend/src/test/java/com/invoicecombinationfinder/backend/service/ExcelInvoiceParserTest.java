@@ -20,6 +20,30 @@ class ExcelInvoiceParserTest {
         private final ExcelInvoiceParser parser = new ExcelInvoiceParser();
 
         @Test
+        void rejectsMalformedFieldsInsteadOfJoiningDigits() {
+                for (String row : List.of("A,1 2", "A,\"12,34,56\"", "A,\"10\"5", "A,1$2", "A,1\"0", "A,12,30")) {
+                        var file = createTextFile("a.csv", "text/csv", "ID,Amount\n" + row);
+                        assertThrows(IllegalArgumentException.class, () -> parser.parse(file), row);
+                }
+        }
+
+        @Test
+        void handlesBomEscapedQuotesAndEuropeanAmounts() {
+                var file = createTextFile("a.csv", "text/csv",
+                        "\uFEFFID,Amount\n\"A\"\"1\",\"1.234,56\"\nB,\"2\u202f345,50 €\"");
+                assertEquals(List.of(new InvoiceInput("A\"1", new BigDecimal("1234.56")),
+                        new InvoiceInput("B", new BigDecimal("2345.50"))), parser.parse(file));
+        }
+
+        @Test
+        void rejectsInvalidEncodingAndExcessColumns() {
+                var invalid = new MockMultipartFile("file", "a.csv", "text/csv", new byte[]{(byte) 0xff});
+                assertThrows(IllegalArgumentException.class, () -> parser.preview(invalid));
+                var wide = createTextFile("a.csv", "text/csv", "a,".repeat(256) + "b");
+                assertThrows(IllegalArgumentException.class, () -> parser.preview(wide));
+        }
+
+        @Test
         void parsesValidExcelFile() throws IOException {
                 MockMultipartFile file = createWorkbookFile(new String[][]{
                         {"Invoice ID", "Amount"},
@@ -69,7 +93,7 @@ class ExcelInvoiceParserTest {
         }
 
         @Test
-        void parsesCsvFileWithUnquotedThousandsSeparators() {
+        void rejectsAmbiguousExtraColumns() {
                 MockMultipartFile file = createTextFile(
                         "invoices.csv",
                         "text/csv",
@@ -80,11 +104,16 @@ class ExcelInvoiceParserTest {
                         """
                 );
 
-                List<InvoiceInput> invoices = parser.parse(file);
+                assertThrows(IllegalArgumentException.class, () -> parser.parse(file));
+        }
 
-                assertEquals("N\u00B0127-25", invoices.get(0).id());
-                assertEquals(new BigDecimal("3564.00"), invoices.get(0).amount());
-                assertEquals(new BigDecimal("2040.00"), invoices.get(1).amount());
+        @Test
+        void mapsColumnsWithoutCombiningNumericFields() {
+                var file = createTextFile("a.csv", "text/csv", "Tax,Due,Ref\n10,25,A\n");
+                assertEquals(3, parser.preview(file).columns());
+                assertEquals(List.of(new InvoiceInput("A", new BigDecimal("25"))), parser.parse(file, 3, 2, true));
+                var duplicate = createTextFile("a.csv", "text/csv", "A,50\n A ,60");
+                assertThrows(IllegalArgumentException.class, () -> parser.parse(duplicate));
         }
 
         @Test

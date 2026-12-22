@@ -1,3 +1,4 @@
+import { useSearchRequest } from "@/features/workspace/useSearchRequest";
 import { useState } from "react";
 import { API_BASE_URL } from "@/config";
 import { exportCombinationsCsv } from "@/features/workspace/exportUtils";
@@ -37,6 +38,7 @@ export function useManualWorkspace({
   setLastRequestSource,
 }: UseManualWorkspaceArgs) {
   const text = translations;
+  const [tolerance, setTolerance] = useState("");
   const [manualTarget, setManualTarget] = useState<string>("");
   const [manualMinInvoices, setManualMinInvoices] = useState<string>("");
   const [manualMaxInvoices, setManualMaxInvoices] = useState<string>("");
@@ -44,9 +46,9 @@ export function useManualWorkspace({
   const [invoices, setInvoices] = useState<InvoiceFormEntry[]>([createEmptyInvoice()]);
   const [results, setResults] = useState<string[][]>([]);
   const [combinationCount, setCombinationCount] = useState<number | null>(null);
-  const [manualLoading, setManualLoading] = useState(false);
+  const { loading: manualLoading, cancelled, begin, finish, cancelSearch } = useSearchRequest();
   const [manualError, setManualError] = useState<string | null>(null);
-  const [invoiceAmountsById, setInvoiceAmountsById] = useState<Record<string, number>>(
+  const [invoiceAmountsById, setInvoiceAmountsById] = useState<Record<string, string>>(
     {}
   );
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
@@ -136,10 +138,10 @@ export function useManualWorkspace({
 
     const payload = normalisedInvoices.map(({ id, amountRaw }) => ({
       id,
-      amount: Number(amountRaw),
+      amount: amountRaw,
     }));
 
-    if (payload.some(({ amount }) => !Number.isFinite(amount) || amount <= 0)) {
+    if (payload.some(({ amount }) => !Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
       setManualError(text.errors.numbersPositive);
       return;
     }
@@ -154,25 +156,29 @@ export function useManualWorkspace({
 
     setResults([]);
     setCombinationCount(null);
-    setManualLoading(true);
+    const signal = begin();
     setInvoiceAmountsById({});
 
     try {
       const data = await findManualCombinations(API_BASE_URL, {
-        target: targetNumber,
+        signal,
+        target: manualTarget,
+        tolerance,
         invoices: payload,
         minInvoices,
         maxInvoices,
         requiredInvoiceIds: requiredIds,
         errors: text.errors,
       });
-      const normalisedAmounts = normaliseInvoiceAmounts(data.invoiceAmounts);
+      if (signal.aborted) return;
+      const normalisedAmounts = normaliseInvoiceAmounts(data.decimalAmounts ?? data.invoiceAmounts);
 
       setResults(data.combinations);
       setCombinationCount(data.combinationCount);
       setInvoiceAmountsById(normalisedAmounts);
       setLastRequest({
-        target: manualTarget || targetNumber.toString(),
+        target: manualTarget,
+        tolerance,
         invoices: normalisedInvoices.map(({ id, amountRaw }) => ({
           id,
           amount: amountRaw,
@@ -184,6 +190,7 @@ export function useManualWorkspace({
       setLastRequestSource("manual");
       setActiveScenarioId(null);
     } catch (fetchError) {
+      if (signal.aborted) return;
       if (fetchError instanceof Error && fetchError.message) {
         setManualError(fetchError.message);
       } else {
@@ -192,7 +199,7 @@ export function useManualWorkspace({
       setResults([]);
       setCombinationCount(null);
     } finally {
-      setManualLoading(false);
+      finish(signal);
     }
   };
 
@@ -220,6 +227,7 @@ export function useManualWorkspace({
 
   const handleLoadScenario = async (scenario: SavedScenario) => {
     setManualTarget(scenario.target);
+    setTolerance(scenario.tolerance ?? "");
     setInvoices(
       scenario.invoices.length > 0
         ? scenario.invoices.map((invoice) => ({ ...invoice }))
@@ -236,6 +244,7 @@ export function useManualWorkspace({
     setActiveScenarioId(scenario.id);
     setLastRequest({
       target: scenario.target,
+      tolerance: scenario.tolerance,
       invoices: scenario.invoices.map((invoice) => ({ ...invoice })),
       minInvoices: scenario.minInvoices,
       maxInvoices: scenario.maxInvoices,
@@ -252,16 +261,16 @@ export function useManualWorkspace({
     const invoicePayload = scenario.invoices
       .map(({ id, amount }) => ({
         id: id.trim(),
-        amount: Number(amount),
+        amount,
       }))
-      .filter(({ id, amount }) => id !== "" && Number.isFinite(amount) && amount > 0);
+      .filter(({ id, amount }) => id !== "" && Number.isFinite(Number(amount)) && Number(amount) > 0);
 
     if (invoicePayload.length === 0) {
       setManualError(text.errors.addInvoices);
       return;
     }
 
-    setManualLoading(true);
+    const signal = begin();
     setManualError(null);
     setResults([]);
     setCombinationCount(null);
@@ -269,20 +278,24 @@ export function useManualWorkspace({
 
     try {
       const data = await findManualCombinations(API_BASE_URL, {
-        target: targetNumber,
+        signal,
+        target: scenario.target,
+        tolerance: scenario.tolerance,
         invoices: invoicePayload,
         minInvoices: scenario.minInvoices,
         maxInvoices: scenario.maxInvoices,
         requiredInvoiceIds: scenario.requiredInvoiceIds,
         errors: text.errors,
       });
-      const normalisedAmounts = normaliseInvoiceAmounts(data.invoiceAmounts);
+      if (signal.aborted) return;
+      const normalisedAmounts = normaliseInvoiceAmounts(data.decimalAmounts ?? data.invoiceAmounts);
 
       setResults(data.combinations);
       setCombinationCount(data.combinationCount);
       setInvoiceAmountsById(normalisedAmounts);
       setLastRequest({
         target: scenario.target,
+        tolerance: scenario.tolerance,
         invoices: scenario.invoices.map((invoice) => ({ ...invoice })),
         minInvoices: scenario.minInvoices,
         maxInvoices: scenario.maxInvoices,
@@ -290,13 +303,14 @@ export function useManualWorkspace({
       });
       setLastRequestSource("manual");
     } catch (error) {
+      if (signal.aborted) return;
       if (error instanceof Error && error.message) {
         setManualError(error.message);
       } else {
         setManualError(text.errors.manualUnexpected);
       }
     } finally {
-      setManualLoading(false);
+      finish(signal);
     }
   };
 
@@ -320,11 +334,12 @@ export function useManualWorkspace({
     setIsExporting(false);
   };
 
-  const canSaveScenario = Boolean(lastRequest);
+  const canSaveScenario = Boolean(lastRequest) && lastRequestSource === "manual" && combinationCount !== null;
   const canExport =
     Boolean(lastRequest) && results.length > 0 && lastRequestSource === "manual" && !isExporting;
 
   return {
+    tolerance, setTolerance,
     manualTarget,
     setManualTarget,
     manualMinInvoices,
@@ -337,6 +352,8 @@ export function useManualWorkspace({
     results,
     combinationCount,
     manualLoading,
+    cancelSearch,
+    cancelled,
     manualError,
     invoiceAmountsById,
     activeScenarioId,

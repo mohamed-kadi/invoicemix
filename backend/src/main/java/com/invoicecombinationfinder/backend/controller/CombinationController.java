@@ -56,7 +56,7 @@ public class CombinationController {
         CombinationFilters filters = buildFilters(
                 request.minInvoices(),
                 request.maxInvoices(),
-                request.requiredInvoiceIds()
+                request.requiredInvoiceIds(), request.tolerance()
         );
         CombinationResult result = combinationService.findCombinations(
                 request.target(),
@@ -66,16 +66,26 @@ public class CombinationController {
         return buildResponse(result);
     }
 
+    @PostMapping(path = "/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ExcelInvoiceParser.Preview preview(@RequestParam("file") MultipartFile file) {
+        return excelInvoiceParser.preview(file);
+    }
+
     @PostMapping(path = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public CombinationResponse findInvoiceCombinationsFromExcel(
+            @RequestParam(value = "idColumn", defaultValue = "1") int idColumn,
+            @RequestParam(value = "amountColumn", defaultValue = "2") int amountColumn,
+            @RequestParam(value = "header", required = false) Boolean header,
+            @RequestParam(value = "tolerance", required = false) BigDecimal tolerance,
             @RequestParam("target") BigDecimal target,
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "minInvoices", required = false) Integer minInvoices,
             @RequestParam(value = "maxInvoices", required = false) Integer maxInvoices,
             @RequestParam(value = "requiredIds", required = false) List<String> requiredIds
     ) {
-        List<InvoiceInput> invoices = excelInvoiceParser.parse(file);
-        CombinationFilters filters = buildFilters(minInvoices, maxInvoices, requiredIds);
+        List<InvoiceInput> invoices = idColumn == 1 && amountColumn == 2 && header == null
+                ? excelInvoiceParser.parse(file) : excelInvoiceParser.parse(file, idColumn, amountColumn, header);
+        CombinationFilters filters = buildFilters(minInvoices, maxInvoices, requiredIds, tolerance);
         CombinationResult result = combinationService.findCombinations(target, invoices, filters);
         return buildResponse(result);
     }
@@ -87,7 +97,7 @@ public class CombinationController {
         CombinationFilters filters = buildFilters(
                 request.minInvoices(),
                 request.maxInvoices(),
-                request.requiredInvoiceIds()
+                request.requiredInvoiceIds(), request.tolerance()
         );
         CombinationResult result = combinationService.findCombinations(
                 request.target(),
@@ -161,14 +171,14 @@ public class CombinationController {
     private CombinationFilters buildFilters(
             Integer minInvoices,
             Integer maxInvoices,
-            List<String> requiredIds
+            List<String> requiredIds, BigDecimal tolerance
     ) {
         Set<String> sanitizedIds = requiredIds == null ? null : requiredIds.stream()
                 .filter(value -> value != null && !value.trim().isEmpty())
                 .map(String::trim)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        return new CombinationFilters(minInvoices, maxInvoices, sanitizedIds);
+        return new CombinationFilters(minInvoices, maxInvoices, sanitizedIds, tolerance);
     }
 
     private String toCsvField(String value) {

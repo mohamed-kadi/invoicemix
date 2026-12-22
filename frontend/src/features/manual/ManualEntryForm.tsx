@@ -1,8 +1,11 @@
+import { useAppContext } from "@/context/AppContext";
+import { SearchFields } from "@/features/workspace/SearchFields";
+import { SearchControls } from "@/features/workspace/SearchControls";
 import type { InvoiceFormEntry } from "@/types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -20,7 +23,6 @@ type ManualFormText = {
   remove: string;
   submit: string;
   submitting: string;
-  optionalPlaceholder: string;
 };
 
 type ManualEntryFormProps = {
@@ -32,6 +34,9 @@ type ManualEntryFormProps = {
   invoices: InvoiceFormEntry[];
   manualError: string | null;
   manualLoading: boolean;
+  tolerance: string;
+  setTolerance: (value: string) => void;
+  onCancel: () => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onTargetChange: (value: string) => void;
   onMinChange: (value: string) => void;
@@ -51,6 +56,8 @@ export function ManualEntryForm({
   invoices,
   manualError,
   manualLoading,
+  tolerance, setTolerance,
+  onCancel,
   onSubmit,
   onTargetChange,
   onMinChange,
@@ -60,126 +67,65 @@ export function ManualEntryForm({
   onAddInvoiceField,
   onRemoveInvoiceField,
 }: ManualEntryFormProps) {
+  const { translations } = useAppContext();
+  const ids = invoices.map(invoice => invoice.id.trim());
+  const duplicate = ids.find((id, i) => id && ids.indexOf(id) !== i);
   return (
     <Card id="workspace-primary" aria-labelledby="manual-entry-heading">
       <CardHeader>
-        <CardTitle id="manual-entry-heading" className="text-center">
+        <h1 id="manual-entry-heading" className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
           {text.title}
-        </CardTitle>
+        </h1>
       </CardHeader>
       <CardContent>
         <form className="flex w-full flex-col gap-6 sm:mx-auto sm:max-w-2xl md:max-w-3xl" onSubmit={onSubmit}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2">
-              <Label>{text.targetLabel}</Label>
-              <Input
-                type="number"
-                step="0.01"
-                min="0"
-                inputMode="decimal"
-                value={manualTarget}
-                onChange={(event) => onTargetChange(event.target.value)}
-                placeholder="e.g. 2500.00"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>{text.minLabel}</Label>
-              <Input
-                type="number"
-                min="1"
-                step="1"
-                value={manualMinInvoices}
-                onChange={(event) => onMinChange(event.target.value)}
-                placeholder={text.optionalPlaceholder}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>{text.maxLabel}</Label>
-              <Input
-                type="number"
-                min="1"
-                step="1"
-                value={manualMaxInvoices}
-                onChange={(event) => onMaxChange(event.target.value)}
-                placeholder={text.optionalPlaceholder}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-2">
-            <Label>{text.requiredLabel}</Label>
-            <Input
-              type="text"
-              value={manualRequiredIds}
-              onChange={(event) => onRequiredIdsChange(event.target.value)}
-              placeholder="INV-001, INV-010"
-            />
-            <p className="text-xs text-slate-500">{text.requiredHelper}</p>
-          </div>
-
+          <SearchFields tolerance={tolerance} setTolerance={setTolerance} text={text} target={manualTarget} min={manualMinInvoices} max={manualMaxInvoices}
+            requiredIds={manualRequiredIds} onTargetChange={onTargetChange} onMinChange={onMinChange}
+            onMaxChange={onMaxChange} onRequiredIdsChange={onRequiredIdsChange} />
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <Label>{text.invoiceSectionLabel}</Label>
               <Button type="button" variant="ghost" size="sm" onClick={onAddInvoiceField}>
                 {text.addInvoice}
               </Button>
             </div>
 
-            <div className="space-y-2">
-              {invoices.map((value, index) => (
-                <Card key={index} className="rounded-2xl border-slate-200 bg-slate-50/80 shadow-none">
-                  <CardContent className="space-y-3 p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <Badge variant="secondary" className="normal-case tracking-normal">
-                        {`${text.invoicePlaceholderLabel} ${index + 1}`}
-                      </Badge>
-                      {invoices.length > 1 && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onRemoveInvoiceField(index)}
-                        >
-                          {text.remove}
-                        </Button>
-                      )}
-                    </div>
-                    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                      <Input
-                        type="text"
-                        value={value.id}
-                        onChange={(event) => onInvoiceFieldChange(index, "id", event.target.value)}
-                        placeholder={`${text.invoicePlaceholderLabel} ${index + 1}`}
-                      />
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        inputMode="decimal"
-                        value={value.amount}
-                        onChange={(event) =>
-                          onInvoiceFieldChange(index, "amount", event.target.value)
-                        }
-                        placeholder={text.amountPlaceholder}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <table className="w-full table-fixed text-sm">
+              <thead><tr className="text-slate-600">
+                <th className="p-1 text-start">{text.invoicePlaceholderLabel} ID</th>
+                <th className="p-1 text-start">{text.amountPlaceholder}</th>
+                <th className="w-10"><span className="sr-only">{text.remove}</span></th>
+              </tr></thead>
+              <tbody>
+                {invoices.map((value, index) => (
+                  <tr key={index} className="border-t">
+                    <td className="p-1"><Input type="text" value={value.id}
+                      aria-label={`${text.invoicePlaceholderLabel} ${index + 1}`}
+                      aria-invalid={Boolean(ids[index] && ids.indexOf(ids[index]) !== ids.lastIndexOf(ids[index]))}
+                      className="aria-invalid:border-red-600" placeholder={`INV-${index + 1}`}
+                      onChange={e => onInvoiceFieldChange(index, "id", e.target.value)} /></td>
+                    <td className="p-1"><Input type="number" min="0" step="any" inputMode="decimal"
+                      aria-label={`${text.amountPlaceholder} ${index + 1}`} value={value.amount}
+                      placeholder="0.00" onChange={e => onInvoiceFieldChange(index, "amount", e.target.value)} /></td>
+                    <td><Button type="button" size="icon" variant="ghost" disabled={invoices.length === 1}
+                      aria-label={`${text.remove} ${index + 1}`} onClick={() => onRemoveInvoiceField(index)}>
+                      <Trash2 className="size-4" /></Button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {duplicate && <p role="alert" className="break-all text-sm text-red-700">
+              {translations.errors.duplicateIdTemplate.replace("{{id}}", duplicate)}
+            </p>}
           </div>
 
-          {manualError && (
+          {manualError && !duplicate && (
             <Alert variant="destructive">
               <AlertDescription>{manualError}</AlertDescription>
             </Alert>
           )}
 
-          <div className="flex justify-center">
-            <Button type="submit" disabled={manualLoading} size="lg">
-              {manualLoading ? text.submitting : text.submit}
-            </Button>
-          </div>
+          <SearchControls loading={manualLoading} submit={text.submit} onCancel={onCancel} />
         </form>
       </CardContent>
     </Card>

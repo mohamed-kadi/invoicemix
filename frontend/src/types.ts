@@ -1,6 +1,21 @@
 export type Language = "en" | "fr" | "ar";
 
 export type Translation = {
+  tolerance: string;
+  preview: string;
+  headerRow: string;
+  idColumn: string;
+  amountColumn: string;
+  distinct: string;
+  previewing: string;
+  skip: string;
+  guest: string;
+  start: string;
+  cancel: string;
+  filters: string;
+  more: string;
+  searching: string;
+  cancelled: string;
   nav: {
     home: string;
     manual: string;
@@ -15,9 +30,8 @@ export type Translation = {
   header: {
     tagline: string;
     description: string;
-    carousel: string[];
-    carouselAria: string;
-    carouselTitles?: string[];
+    uploadHint: string;
+    manualHint: string;
     homeLinkAria: string;
   };
   sidebar: {
@@ -137,17 +151,19 @@ export type RequestSource = "manual" | "excel";
 
 export type CombinationSearchInvoice = {
   id: string;
-  amount: number;
+  amount: string;
 };
 
 export type CombinationFiltersRequest = {
+  tolerance?: string;
   minInvoices?: number;
   maxInvoices?: number;
   requiredInvoiceIds: string[];
 };
 
 export type CombinationSearchPayload = {
-  target: number;
+  target: string;
+  tolerance?: string;
   invoices: CombinationSearchInvoice[];
   minInvoices?: number;
   maxInvoices?: number;
@@ -169,6 +185,7 @@ export type LastRequest = CombinationFiltersRequest & {
 export type CombinationResponse = {
   combinations: string[][];
   combinationCount: number;
+  decimalAmounts?: Record<string, string>;
   invoiceAmounts: Record<string, number | string>;
 };
 

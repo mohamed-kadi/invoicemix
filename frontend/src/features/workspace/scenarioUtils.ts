@@ -11,6 +11,7 @@ export function createSavedScenario(
         : `${Date.now()}`,
     name,
     target: lastRequest.target,
+    tolerance: lastRequest.tolerance,
     invoices: lastRequest.invoices.map((invoice) => ({ ...invoice })),
     minInvoices: lastRequest.minInvoices,
     maxInvoices: lastRequest.maxInvoices,

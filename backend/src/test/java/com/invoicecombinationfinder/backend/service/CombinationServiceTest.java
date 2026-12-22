@@ -225,6 +225,36 @@ class CombinationServiceTest {
                         exception.getMessage());
         }
 
+        @Test
+        void budgetExhaustionIsDistinctFromNoMatchAndResetsBetweenRequests() {
+                var service = new CombinationService(80, 10, 1);
+                var rows = List.of(invoice("A", "1"), invoice("B", "2"));
+                var error = assertThrows(IllegalArgumentException.class,
+                        () -> service.findCombinations(BigDecimal.ONE, rows, CombinationFilters.empty()));
+                assertEquals(true, error.getMessage().contains("incomplete"));
+                assertEquals(List.of(), service.findCombinations(BigDecimal.TEN, rows, CombinationFilters.empty()).combinations());
+        }
+
+        @Test
+        void exactResultLimitAllowsNonMatchingBranches() {
+                var service = new CombinationService(80, 1);
+                var rows = List.of(invoice("A", "1"), invoice("B", "2"), invoice("C", "4"));
+                assertEquals(List.of(List.of("A", "B")),
+                        service.findCombinations(new BigDecimal("3"), rows, CombinationFilters.empty()).combinations());
+        }
+
+        @Test
+        void toleranceIncludesBothBoundsAndContinuesAfterExactMatches() {
+                var rows = List.of(invoice("A", "1"), invoice("B", "2"), invoice("C", "3"));
+                var filters = new CombinationFilters(null, null, java.util.Set.of("A"), BigDecimal.ONE);
+                assertEquals(List.of(List.of("A"), List.of("A", "B")),
+                        combinationService.findCombinations(new BigDecimal("2"), rows, filters).combinations());
+                assertEquals(3, combinationService.findCombinations(BigDecimal.ONE, rows,
+                        new CombinationFilters(null, null, java.util.Set.of(), new BigDecimal("2"))).combinations()
+                        .stream().filter(ids -> !ids.contains("C")).count());
+                assertThrows(IllegalArgumentException.class, () -> new CombinationFilters(null, null, null, BigDecimal.ONE.negate()));
+        }
+
         private InvoiceInput invoice(String id, String amount) {
                 return new InvoiceInput(id, new BigDecimal(amount));
         }

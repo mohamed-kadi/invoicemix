@@ -41,13 +41,13 @@ export function ScenarioCard({
           : "border-slate-200 bg-white shadow-sm"
       }
     >
-      <CardContent className="p-4">
+      <CardContent className="p-3">
         <div
-          className={`flex flex-col gap-2 ${isArabic ? "text-right" : "text-left"} md:flex-row md:items-center md:justify-between`}
+          className={`flex flex-col gap-2 ${isArabic ? "text-right" : "text-left"} [overflow-wrap:anywhere]`}
         >
           <div>
             <p className="text-sm font-semibold text-slate-900">{scenario.name}</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               {(scenario.invoices.length === 1
                 ? text.cardSummarySingle
                 : text.cardSummaryPlural
@@ -77,7 +77,7 @@ export function ScenarioCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600"
+                className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-600"
                 onClick={onDelete}
               >
                 {text.delete}
@@ -87,7 +87,7 @@ export function ScenarioCard({
         </div>
 
         {(scenario.requiredInvoiceIds ?? []).length > 0 && (
-          <p className={`mt-3 text-xs text-slate-500 ${isArabic ? "text-right" : "text-left"}`}>
+          <p className={`mt-3 text-xs text-slate-600 ${isArabic ? "text-right" : "text-left"}`}>
             {text.requiresPrefix}
             {scenario.requiredInvoiceIds.join(", ")}
           </p>

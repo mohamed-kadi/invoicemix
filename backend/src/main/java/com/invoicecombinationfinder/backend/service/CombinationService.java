@@ -19,9 +19,17 @@ public class CombinationService {
         private final int maxInvoicesPerRequest;
         private final int maxCombinationResults;
 
+        private final int maxNodes;
+
+        CombinationService(int maxInvoices, int maxResults) {
+                this(maxInvoices, maxResults, 1_000_000);
+        }
+
+        @org.springframework.beans.factory.annotation.Autowired
         public CombinationService(
                 @Value("${app.search.max-invoices-per-request:80}") int maxInvoicesPerRequest,
-                @Value("${app.search.max-combination-results:10000}") int maxCombinationResults
+                @Value("${app.search.max-combination-results:10000}") int maxCombinationResults,
+                @Value("${app.search.max-nodes:1000000}") int maxNodes
         ) {
                 if (maxInvoicesPerRequest <= 0) {
                         throw new IllegalArgumentException("Maximum invoices per request must be greater than zero.");
@@ -29,6 +37,10 @@ public class CombinationService {
                 if (maxCombinationResults <= 0) {
                         throw new IllegalArgumentException("Maximum combination results must be greater than zero.");
                 }
+                if (maxNodes <= 0) {
+                        throw new IllegalArgumentException("Search budget must be positive.");
+                }
+                this.maxNodes = maxNodes;
                 this.maxInvoicesPerRequest = maxInvoicesPerRequest;
                 this.maxCombinationResults = maxCombinationResults;
         }
@@ -47,6 +59,8 @@ public class CombinationService {
                 }
 
                 CombinationFilters effectiveFilters = filters == null ? CombinationFilters.empty() : filters;
+                validatePrecision(target);
+                validatePrecision(effectiveFilters.tolerance());
                 Integer minInvoices = effectiveFilters.minInvoices();
                 Integer maxInvoices = effectiveFilters.maxInvoices();
 
@@ -69,6 +83,7 @@ public class CombinationService {
                                 if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
                                         throw new IllegalArgumentException("Invoice amounts must be greater than zero.");
                                 }
+                                validatePrecision(amount);
                                 String id = invoice.id();
                                 if (id == null || id.isBlank()) {
                                         throw new IllegalArgumentException("Invoice id is required.");
@@ -105,83 +120,83 @@ public class CombinationService {
                 }
 
                 int minimum = minInvoices != null ? minInvoices : 1;
-                Integer maximum = maxInvoices;
-
-                if (minimum > sanitizedInvoices.size()) {
-                        Map<String, InvoiceInput> invoiceById = new LinkedHashMap<>();
-                        sanitizedInvoices.forEach(invoice -> invoiceById.put(invoice.id(), invoice));
-                        return new CombinationResult(List.of(), invoiceById);
-                }
-
-                List<List<String>> results = new ArrayList<>();
-                try {
-                        backtrack(results,
-                                new ArrayList<>(),
-                                sanitizedInvoices,
-                                target,
-                                0,
-                                minimum,
-                                maximum,
-                                requiredInvoiceIds);
-                } catch (SearchLimitExceededException ignored) {
-                        throw new IllegalArgumentException(
-                                "Search produced more than " + maxCombinationResults
-                                        + " combinations. Narrow the search with filters or fewer invoices."
-                        );
-                }
                 Map<String, InvoiceInput> invoiceById = new LinkedHashMap<>();
                 sanitizedInvoices.forEach(invoice -> invoiceById.put(invoice.id(), invoice));
-                return new CombinationResult(results, invoiceById);
+                Search search = new Search(sanitizedInvoices, minimum,
+                        maxInvoices == null ? sanitizedInvoices.size() : maxInvoices, requiredInvoiceIds, effectiveFilters.tolerance());
+                search.visit(0, target);
+                return new CombinationResult(search.results, invoiceById);
         }
 
-        private void backtrack(List<List<String>> results,
-                               List<String> currentCombination,
-                               List<InvoiceInput> invoices,
-                               BigDecimal remaining,
-                               int start,
-                               int minInvoices,
-                               Integer maxInvoices,
-                               Set<String> requiredInvoiceIds) {
-                if (results.size() >= maxCombinationResults) {
-                        throw new SearchLimitExceededException();
-                }
-
-                if (remaining.compareTo(BigDecimal.ZERO) == 0) {
-                        int size = currentCombination.size();
-                        boolean meetsMin = size >= minInvoices;
-                        boolean meetsMax = maxInvoices == null || size <= maxInvoices;
-                        boolean containsRequired = requiredInvoiceIds.stream().allMatch(currentCombination::contains);
-                        if (meetsMin && meetsMax && containsRequired) {
-                                results.add(List.copyOf(currentCombination));
-                        }
-                        return;
-                }
-
-                if (maxInvoices != null && currentCombination.size() >= maxInvoices) {
-                        return;
-                }
-
-                for (int i = start; i < invoices.size(); i++) {
-                        InvoiceInput candidate = invoices.get(i);
-                        BigDecimal amount = candidate.amount();
-
-                        if (amount.compareTo(remaining) > 0) {
-                                break;
-                        }
-
-                        currentCombination.add(candidate.id());
-                        backtrack(results,
-                                currentCombination,
-                                invoices,
-                                remaining.subtract(amount),
-                                i + 1,
-                                minInvoices,
-                                maxInvoices,
-                                requiredInvoiceIds);
-                        currentCombination.remove(currentCombination.size() - 1);
+        private static void validatePrecision(BigDecimal value) {
+                if (value.scale() > 12 || value.scale() < -30 || value.precision() - value.scale() > 30) {
+                        throw new IllegalArgumentException("Amounts support up to 30 integer and 12 fractional digits.");
                 }
         }
 
-        private static class SearchLimitExceededException extends RuntimeException {
+        // All mutable state belongs to one request, including the work budget.
+        private final class Search {
+                private final List<InvoiceInput> invoices;
+                private final int minimum;
+                private final int maximum;
+                private final BigDecimal tolerance;
+                private final Set<String> required;
+                private final BigDecimal[] available;
+                private final BigDecimal[] mandatory;
+                private final int[] requiredCount;
+                private final List<String> selected = new ArrayList<>();
+                private final List<List<String>> results = new ArrayList<>();
+                private int nodesLeft = maxNodes;
+
+                Search(List<InvoiceInput> invoices, int minimum, int maximum, Set<String> required, BigDecimal tolerance) {
+                        this.tolerance = tolerance;
+                        this.invoices = invoices;
+                        this.minimum = minimum;
+                        this.maximum = maximum;
+                        this.required = required;
+                        int n = invoices.size();
+                        available = new BigDecimal[n + 1];
+                        mandatory = new BigDecimal[n + 1];
+                        requiredCount = new int[n + 1];
+                        available[n] = mandatory[n] = BigDecimal.ZERO;
+                        for (int i = n - 1; i >= 0; i--) {
+                                InvoiceInput item = invoices.get(i);
+                                boolean needed = required.contains(item.id());
+                                available[i] = available[i + 1].add(item.amount());
+                                mandatory[i] = needed ? mandatory[i + 1].add(item.amount()) : mandatory[i + 1];
+                                requiredCount[i] = requiredCount[i + 1] + (needed ? 1 : 0);
+                        }
+                }
+
+                void visit(int start, BigDecimal remaining) {
+                        if (--nodesLeft < 0 || Thread.currentThread().isInterrupted()) {
+                                throw new IllegalArgumentException(
+                                        "Search incomplete. Narrow the search with filters or fewer invoices.");
+                        }
+                        int size = selected.size();
+                        BigDecimal lower = remaining.subtract(tolerance);
+                        BigDecimal upper = remaining.add(tolerance);
+                        if (lower.compareTo(available[start]) > 0 || upper.compareTo(mandatory[start]) < 0
+                                || size + requiredCount[start] > maximum || size + invoices.size() - start < minimum) {
+                                return;
+                        }
+                        if (lower.signum() <= 0 && requiredCount[start] == 0 && size >= minimum) {
+                                        if (results.size() >= maxCombinationResults) {
+                                                throw new IllegalArgumentException("Search produced more than "
+                                                        + maxCombinationResults + " combinations. Narrow the search with filters or fewer invoices.");
+                                        }
+                                        results.add(List.copyOf(selected));
+                        }
+                        if (size >= maximum || upper.signum() <= 0) return;
+                        for (int i = start; i < invoices.size(); i++) {
+                                InvoiceInput item = invoices.get(i);
+                                if (item.amount().compareTo(upper) > 0 || available[i].compareTo(lower) < 0) break;
+                                selected.add(item.id());
+                                visit(i + 1, remaining.subtract(item.amount()));
+                                selected.remove(size);
+                                // Later siblings would skip this mandatory invoice.
+                                if (required.contains(item.id())) break;
+                        }
+                }
         }
 }

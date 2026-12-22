@@ -1,5 +1,4 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useAppContext } from "../context/AppContext";
 
 const TipsPage = () => {
@@ -14,11 +13,10 @@ const TipsPage = () => {
     >
       <Card>
         <CardHeader className="space-y-3">
-          <Badge className="w-fit normal-case tracking-[0.18em]">Workflow Tips</Badge>
-          <CardTitle className="text-2xl sm:text-3xl">{sidebar.tipsTitle}</CardTitle>
+          <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">{sidebar.tipsTitle}</h1>
         </CardHeader>
         <CardContent>
-          <ul className="list-disc space-y-3 pl-5 text-sm leading-6 text-slate-600 marker:text-blue-600">
+          <ul className="list-disc space-y-3 ps-5 text-sm leading-6 text-slate-600 marker:text-blue-600">
           {sidebar.tips.map((tip, index) => (
             <li key={`${index}-${tip.slice(0, 12)}`}>{tip}</li>
           ))}

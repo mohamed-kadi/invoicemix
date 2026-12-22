@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useAppContext } from "@/context/AppContext";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatAmount } from "@/utils/finance";
+import { formatAmount, sumAmounts } from "@/utils/finance";
 
 type ResultsText = {
   title: string;
@@ -21,30 +22,22 @@ type ResultsText = {
 
 type ResultsPanelProps = {
   text: ResultsText;
+  target?: string;
+  tolerance?: string;
   combinationCount: number | null;
   results: string[][];
-  invoiceAmountsById: Record<string, number>;
+  invoiceAmountsById: Record<string, string>;
   isExporting: boolean;
   canExport: boolean;
   canSaveScenario: boolean;
   onExport: () => void;
   onSaveScenario: () => void;
-  navigationActions: Array<
-    | {
-        label: string;
-        to: string;
-        className?: string;
-      }
-    | {
-        label: string;
-        onClick: () => void;
-        className?: string;
-      }
-  >;
+  loading: boolean;
+  cancelled: boolean;
 };
 
 export function ResultsPanel({
-  text,
+  text, target, tolerance,
   combinationCount,
   results,
   invoiceAmountsById,
@@ -53,8 +46,11 @@ export function ResultsPanel({
   canSaveScenario,
   onExport,
   onSaveScenario,
-  navigationActions,
+  loading,
+  cancelled,
 }: ResultsPanelProps) {
+  const { translations } = useAppContext();
+  const [visible, setVisible] = useState(25);
   const actionButtonClass =
     "h-auto min-h-11 flex-1 whitespace-normal px-3 py-3 text-center leading-5";
 
@@ -73,39 +69,23 @@ export function ResultsPanel({
       className="space-y-0 overflow-hidden border-slate-200 bg-white shadow-none backdrop-blur-none [background-clip:padding-box]"
     >
       <CardHeader className="space-y-2">
-        <CardTitle>{text.title}</CardTitle>
-        <p className="text-sm text-slate-500">{introMessage}</p>
+        <CardTitle id="results-title">{text.title}</CardTitle>
+        <p role="status" className="text-sm text-slate-600">
+          {loading ? translations.searching : cancelled ? translations.cancelled : introMessage}
+        </p>
+        {combinationCount !== null && target && (
+          <p className="break-all text-sm font-medium">{translations.sidebar.targetLabel} {formatAmount(target)}
+            {tolerance && " ± " + formatAmount(tolerance)}
+          </p>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-2">
-          {navigationActions.map((action) =>
-            "to" in action ? (
-              <Button
-                key={action.label}
-                asChild
-                type="button"
-                variant="outline"
-                className={action.className ?? actionButtonClass}
-              >
-                <Link to={action.to}>{action.label}</Link>
-              </Button>
-            ) : (
-              <Button
-                key={action.label}
-                type="button"
-                variant="outline"
-                onClick={action.onClick}
-                className={action.className ?? actionButtonClass}
-              >
-                {action.label}
-              </Button>
-            )
-          )}
+        {combinationCount !== null && <div className="grid grid-cols-2 gap-2">
           <Button
             type="button"
             onClick={onExport}
             disabled={!canExport}
-            className={`${actionButtonClass} bg-emerald-500 hover:bg-emerald-600`}
+            className={`${actionButtonClass} bg-emerald-700 hover:bg-emerald-800`}
           >
             {isExporting ? text.exporting : text.exportCsv}
           </Button>
@@ -118,24 +98,24 @@ export function ResultsPanel({
           >
             {text.saveScenario}
           </Button>
-        </div>
+        </div>}
 
-        <div className="space-y-3 lg:max-h-[calc(100vh-19rem)] lg:overflow-y-auto lg:pr-1">
+        <div className="space-y-3">
           {results.length > 0 &&
-            results.map((combination, index) => (
+            results.slice(0, visible).map((combination, index) => (
               <Card
                 key={index}
                 className="rounded-2xl border-slate-200 bg-gradient-to-br from-white via-white to-slate-50 shadow-sm"
               >
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <Badge className="tracking-[0.18em]">
                       {`${text.combinationLabelPrefix} ${index + 1}`}
                     </Badge>
-                    <Badge variant="secondary" className="normal-case tracking-normal">
+                    <Badge variant="secondary" className="max-w-full break-all normal-case tracking-normal">
                       {text.totalLabel}{" "}
                       {formatAmount(
-                        combination.reduce((sum, id) => sum + (invoiceAmountsById[id] ?? 0), 0)
+                        sumAmounts(combination.map(id => invoiceAmountsById[id]))
                       )}
                     </Badge>
                   </div>
@@ -144,9 +124,9 @@ export function ResultsPanel({
                       <Badge
                         key={`${index}-${itemIndex}-${invoiceId}`}
                         variant="secondary"
-                        className="gap-1.5 border-blue-100 bg-blue-50 px-2.5 py-1 normal-case tracking-normal text-blue-700"
+                        className="max-w-full flex-wrap gap-1.5 break-all border-blue-100 bg-blue-50 px-2.5 py-1 normal-case tracking-normal text-blue-700"
                       >
-                        <span className="font-semibold">{invoiceId}</span>
+                        <span className="break-all font-semibold">{invoiceId}</span>
                         <span className="text-[11px] text-blue-700/80">
                           {formatAmount(invoiceAmountsById[invoiceId])}
                         </span>
@@ -157,6 +137,11 @@ export function ResultsPanel({
               </Card>
             ))}
 
+          {results.length > visible && (
+            <Button variant="outline" onClick={() => setVisible(visible + 25)}>
+              {translations.more} ({visible} / {results.length})
+            </Button>
+          )}
           {results.length === 0 && combinationCount === 0 && (
             <Alert>
               <AlertDescription>{text.noResultsHelp}</AlertDescription>

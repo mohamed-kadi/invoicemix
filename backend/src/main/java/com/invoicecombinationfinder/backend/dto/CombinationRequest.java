@@ -24,6 +24,7 @@ public record CombinationRequest(
         @Positive(message = "Maximum invoice count must be greater than zero")
         Integer maxInvoices,
 
-        List<@NotBlank(message = "Required invoice ids cannot be blank") String> requiredInvoiceIds
+        List<@NotBlank(message = "Required invoice ids cannot be blank") String> requiredInvoiceIds,
+        BigDecimal tolerance
 ) {
 }

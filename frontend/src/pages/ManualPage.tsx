@@ -5,11 +5,11 @@ import { ManualEntryForm } from "@/features/manual/ManualEntryForm";
 import { useManualWorkspace } from "@/features/manual/useManualWorkspace";
 import { ResultsPanel } from "@/features/workspace/ResultsPanel";
 import { ScenarioCard } from "@/features/workspace/ScenarioCard";
-import { WorkspaceSidebar } from "@/features/workspace/WorkspaceSidebar";
+import { WorkspaceLayout } from "@/features/workspace/WorkspaceLayout";
 import { useWorkspaceNavigation } from "@/features/workspace/useWorkspaceNavigation";
 import { formatAmount } from "@/utils/finance";
 
-const FeaturesPage = () => {
+const ManualPage = () => {
   const {
     translations,
     savedScenarios,
@@ -31,6 +31,7 @@ const FeaturesPage = () => {
   const actionButtonClass = "h-auto min-h-11 px-3 py-3 whitespace-normal text-center leading-5";
 
   const {
+    tolerance, setTolerance,
     manualTarget,
     setManualTarget,
     manualMinInvoices,
@@ -43,6 +44,8 @@ const FeaturesPage = () => {
     results,
     combinationCount,
     manualLoading,
+    cancelSearch,
+    cancelled,
     manualError,
     invoiceAmountsById,
     activeScenarioId,
@@ -90,32 +93,32 @@ const FeaturesPage = () => {
   const summaryContent = lastManualRequest ? (
     <dl className={`space-y-4 text-sm text-slate-600 ${isArabic ? "text-right" : "text-left"}`}>
       <div className={`flex items-baseline justify-between gap-3 ${isArabic ? "flex-row-reverse" : ""}`}>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           {sidebarText.targetLabel}
         </dt>
         <dd className="text-sm font-semibold text-slate-900">{targetDisplay}</dd>
       </div>
       <div className={`flex items-baseline justify-between gap-3 ${isArabic ? "flex-row-reverse" : ""}`}>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           {sidebarText.invoiceCountLabel}
         </dt>
         <dd className="text-sm font-semibold text-slate-900">{invoiceCountDisplay}</dd>
       </div>
       <div className={`flex items-baseline justify-between gap-3 ${isArabic ? "flex-row-reverse" : ""}`}>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           {sidebarText.rangeLabel}
         </dt>
         <dd className="text-sm font-semibold text-slate-900">{rangeDisplay}</dd>
       </div>
       <div className={`flex flex-col gap-1 ${isArabic ? "items-end" : ""}`}>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           {sidebarText.requiredLabel}
         </dt>
         <dd className="text-sm font-medium text-slate-900">{requiredDisplay}</dd>
       </div>
     </dl>
   ) : (
-    <p className="text-sm text-slate-500">{sidebarText.lastRunEmpty}</p>
+    <p className="text-sm text-slate-600">{sidebarText.lastRunEmpty}</p>
   );
 
   const actionsContent = (
@@ -135,7 +138,7 @@ const FeaturesPage = () => {
         type="button"
         onClick={handleExport}
         disabled={!canExport}
-        className={`${actionButtonClass} bg-emerald-500 hover:bg-emerald-600`}
+        className={`${actionButtonClass} bg-emerald-700 hover:bg-emerald-800`}
       >
         {isExporting ? text.results.exporting : text.results.exportCsv}
       </Button>
@@ -153,13 +156,13 @@ const FeaturesPage = () => {
 
   const scenariosContent =
     savedScenarios.length === 0 ? (
-      <p id="workspace-scenarios" className="text-sm text-slate-500">
+      <p className="text-sm text-slate-600">
         {text.saved.empty}
       </p>
     ) : (
-      <div id="workspace-scenarios" className="space-y-3">
+      <div className="space-y-3">
         {savedScenarios.map((scenario) => {
-          const amountText = formatAmount(Number(scenario.target));
+          const amountText = formatAmount(scenario.target);
           const isActiveScenario = activeScenarioId === scenario.id;
           return (
             <ScenarioCard
@@ -188,18 +191,12 @@ const FeaturesPage = () => {
           className={`h-auto w-full flex-col items-start justify-start whitespace-normal rounded-2xl border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800 hover:border-blue-200 hover:bg-white ${isArabic ? "text-right" : "text-left"}`}
         >
           <div className="w-full text-sm">{feature.title}</div>
-          <p className="mt-1 w-full text-xs font-normal text-slate-500">{feature.description}</p>
+          <p className="mt-1 w-full text-xs font-normal text-slate-600">{feature.description}</p>
         </Button>
       ))}
     </div>
   );
 
-  const mobileSections = [
-    { title: sidebarText.lastRunTitle, content: summaryContent },
-    { title: sidebarText.quickActionsTitle, content: actionsContent },
-    { title: text.saved.title, content: scenariosContent },
-    { title: sidebarText.tabShortcuts, content: shortcutsContent },
-  ];
 
   const tabs = [
     { key: "summary", label: sidebarText.tabSummary, content: summaryContent },
@@ -209,33 +206,12 @@ const FeaturesPage = () => {
   ];
 
   return (
-    <div className="mx-0 w-full px-4 py-4 sm:px-6 sm:py-5 lg:ml-[252px] lg:w-[calc(100%-252px)] lg:px-4">
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-4">
-        <WorkspaceSidebar tabs={tabs} mobileSections={mobileSections} isArabic={isArabic} />
-
-        <div data-workspace-scroll="true" className={`space-y-6 ${isArabic ? "text-right" : ""} lg:col-start-1 lg:pr-1`}>
-          <ManualEntryForm
-            text={text.manualForm}
-            manualTarget={manualTarget}
-            manualMinInvoices={manualMinInvoices}
-            manualMaxInvoices={manualMaxInvoices}
-            manualRequiredIds={manualRequiredIds}
-            invoices={invoices}
-            manualError={manualError}
-            manualLoading={manualLoading}
-            onSubmit={handleManualSubmit}
-            onTargetChange={setManualTarget}
-            onMinChange={setManualMinInvoices}
-            onMaxChange={setManualMaxInvoices}
-            onRequiredIdsChange={setManualRequiredIds}
-            onInvoiceFieldChange={handleInvoiceFieldChange}
-            onAddInvoiceField={addInvoiceField}
-            onRemoveInvoiceField={removeInvoiceField}
-          />
-        </div>
-
-        <aside className="lg:col-start-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+    <WorkspaceLayout
+      tabs={tabs}
+      results={
           <ResultsPanel
+            key={combinationCount === null ? "idle" : "completed"}
+            target={lastManualRequest?.target} tolerance={lastManualRequest?.tolerance}
             text={text.results}
             combinationCount={combinationCount}
             results={results}
@@ -245,19 +221,33 @@ const FeaturesPage = () => {
             canSaveScenario={canSaveScenario}
             onExport={handleExport}
             onSaveScenario={handleSaveScenario}
-            navigationActions={[
-              {
-                label: text.manualForm.title,
-                onClick: () => handleFeatureNavigate("workspace-primary"),
-                className: manualEntryButtonClass,
-              },
-              { label: text.excelForm.title, to: "/upload#workspace-primary" },
-            ]}
+            loading={manualLoading}
+            cancelled={cancelled}
           />
-        </aside>
-      </div>
-    </div>
+      }
+    >
+      <ManualEntryForm
+        tolerance={tolerance} setTolerance={setTolerance}
+        text={text.manualForm}
+        manualTarget={manualTarget}
+        manualMinInvoices={manualMinInvoices}
+        manualMaxInvoices={manualMaxInvoices}
+        manualRequiredIds={manualRequiredIds}
+        invoices={invoices}
+        manualError={manualError}
+        manualLoading={manualLoading}
+        onCancel={cancelSearch}
+        onSubmit={handleManualSubmit}
+        onTargetChange={setManualTarget}
+        onMinChange={setManualMinInvoices}
+        onMaxChange={setManualMaxInvoices}
+        onRequiredIdsChange={setManualRequiredIds}
+        onInvoiceFieldChange={handleInvoiceFieldChange}
+        onAddInvoiceField={addInvoiceField}
+        onRemoveInvoiceField={removeInvoiceField}
+      />
+    </WorkspaceLayout>
   );
 };
 
-export default FeaturesPage;
+export default ManualPage;

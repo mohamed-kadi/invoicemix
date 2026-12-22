@@ -10,7 +10,7 @@
   --card-foreground: 224 38% 12%;
   --popover: 0 0% 100%;
   --popover-foreground: 224 38% 12%;
-  --primary: 223 78% 55%;
+  --primary: 223 75% 46%;
   --primary-foreground: 210 40% 98%;
   --secondary: 210 30% 95%;
   --secondary-foreground: 224 38% 18%;
@@ -21,7 +21,7 @@
   --destructive: 0 72% 51%;
   --destructive-foreground: 210 40% 98%;
   --border: 214 28% 88%;
-  --input: 214 28% 88%;
+  --input: 214 18% 55%;
   --ring: 223 78% 55%;
   --radius: 1rem;
 }
@@ -32,7 +32,8 @@
   }
 
   html {
-    @apply scroll-smooth;
+    scrollbar-gutter: stable;
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -44,5 +45,25 @@
 
   #root {
     @apply min-h-screen;
+  }
+}
+
+@layer components {
+  .page-frame {
+    @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6;
+  }
+}
+
+@layer base {
+  :where(a, summary, select, input[type="checkbox"]):focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
