@@ -8,7 +8,7 @@ import { PaymentExample } from "./PaymentExample";
 export function HomeHero() {
   const { translations: { header, saved }, language, savedScenarios } = useAppContext();
   return (
-    <header className="page-frame grid items-center gap-10 py-10 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-20">
+    <header className="page-frame grid grid-cols-1 items-center [overflow-wrap:anywhere] gap-10 py-10 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-20">
       <div>
         <p className="flex items-center gap-2 text-sm font-semibold text-blue-700">
           <span className="h-0.5 w-7 bg-blue-600" />{header.category}
@@ -18,10 +18,10 @@ export function HomeHero() {
         </h1>
         <p className="mt-5 max-w-xl text-pretty leading-7 text-slate-600 sm:text-lg">{header.description}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button size="lg" asChild>
+          <Button className="h-auto min-h-11 whitespace-normal text-center" size="lg" asChild>
             <Link to="/manual#workspace-primary">{header.manual}<ArrowRight aria-hidden className="size-4 rtl:rotate-180" /></Link>
           </Button>
-          <Button size="lg" variant="outline" asChild>
+          <Button className="h-auto min-h-11 whitespace-normal text-center" size="lg" variant="outline" asChild>
             <Link to="/upload#workspace-primary"><FileSpreadsheet aria-hidden className="size-4" />{header.upload}</Link>
           </Button>
         </div>

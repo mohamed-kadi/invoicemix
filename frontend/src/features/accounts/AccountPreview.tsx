@@ -14,14 +14,14 @@ export function AccountPreview({ signup = false }: { signup?: boolean }) {
   const title = signup ? t.signUp : t.signIn;
 
   return (
-    <div className="mx-auto grid max-w-4xl px-4 py-8 sm:py-16 md:grid-cols-2">
+    <div className="mx-auto grid grid-cols-1 max-w-4xl px-4 py-8 sm:py-16 md:grid-cols-2">
       <section className="flex flex-col justify-center rounded-t-2xl bg-slate-950 p-6 text-white sm:p-10 md:rounded-none md:rounded-s-2xl">
         <p className="flex items-center gap-2 text-sm font-medium text-blue-200">
           <LockKeyhole aria-hidden className="size-4" />{t.preview}
         </p>
         <h1 className="my-4 text-3xl font-bold">{title}</h1>
         <p className="leading-7 text-slate-200">{t.notice}</p>
-        <Button asChild size="lg" className="mt-7"><Link to="/manual#workspace-primary">{t.guest}</Link></Button>
+        <Button asChild size="lg" className="mt-7 h-auto min-h-11 whitespace-normal px-3 text-center"><Link to="/manual#workspace-primary">{t.guest}</Link></Button>
         <Link className="mt-4 text-center text-sm underline underline-offset-4" to="/plans">{t.compare}</Link>
       </section>
       <div className="rounded-b-2xl border bg-white p-6 sm:p-10 md:rounded-none md:rounded-e-2xl">

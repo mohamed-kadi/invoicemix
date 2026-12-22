@@ -21,10 +21,11 @@ export function NavBar() {
           <img src={brandLogo} alt="" className="size-6 shrink-0 sm:size-7" />
           <span className="hidden text-lg font-bold text-blue-700 lg:block">InvoiceMix</span>
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1 [overflow-wrap:anywhere]">
           {routes.map(([path, key]) => (
             <NavLink key={path} to={path} end className={({ isActive }) => cn(
               "rounded-lg px-0.5 py-3 text-xs font-semibold md:px-3 md:text-sm",
+              key === "home" && "hidden min-[400px]:block",
               isActive ? "bg-blue-50 text-blue-800 underline decoration-2 underline-offset-4" : "text-slate-600 hover:bg-slate-100"
             )}>
               {text.nav[key]}

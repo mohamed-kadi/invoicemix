@@ -14,7 +14,7 @@ export function PaymentExample() {
 
   return (
     <section aria-label={header.sample} className="relative mx-auto w-full max-w-lg">
-      <div aria-hidden className="absolute -inset-3 -z-10 rotate-2 rounded-3xl bg-blue-100/70" />
+      <div aria-hidden className="absolute -inset-1 -z-10 rotate-1 sm:-inset-3 sm:rotate-2 rounded-3xl bg-blue-100/70" />
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-blue-950/10">
         <div className="flex items-center justify-between gap-2 bg-slate-950 px-4 py-4 text-white sm:px-7">
           <h2 className="text-sm font-semibold">{header.sample}</h2>
