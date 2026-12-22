@@ -12,18 +12,13 @@ export function useWorkspaceNavigation(hash: string) {
         return;
       }
 
-      const trigger = element.querySelector<HTMLButtonElement>("button[aria-expanded='false']");
-      if (targetId === "workspace-scenarios") trigger?.click();
+      const trigger = element.querySelector<HTMLButtonElement>("h2 button[aria-expanded]");
+      if (trigger?.getAttribute("aria-expanded") === "false") trigger.click();
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       element.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : behavior });
 
-      const firstInput = element.querySelector("input, textarea, select");
-      if (firstInput instanceof HTMLElement) {
-        window.setTimeout(
-          () => firstInput.focus({ preventScroll: true }),
-          behavior === "smooth" ? 260 : 0
-        );
-      }
+      const destination = trigger ?? element.querySelector<HTMLElement>("input, #results-title");
+      destination?.focus({ preventScroll: true });
     },
     []
   );

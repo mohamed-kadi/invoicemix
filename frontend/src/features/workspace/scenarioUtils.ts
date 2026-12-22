@@ -18,18 +18,3 @@ export function createSavedScenario(
     requiredInvoiceIds: [...(lastRequest.requiredInvoiceIds ?? [])],
   };
 }
-
-export function promptScenarioName(
-  promptLabel: string,
-  defaultNamePrefix: string,
-  savedScenarioCount: number
-) {
-  const defaultName = `${defaultNamePrefix} ${savedScenarioCount + 1}`;
-  const nameInput = window.prompt(promptLabel, defaultName);
-  if (!nameInput) {
-    return null;
-  }
-
-  const name = nameInput.trim();
-  return name || null;
-}

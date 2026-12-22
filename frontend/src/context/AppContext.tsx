@@ -24,7 +24,7 @@ type AppContextValue = {
   translations: Translation;
   isArabic: boolean;
   savedScenarios: SavedScenario[];
-  setSavedScenarios: (next: SavedScenario[]) => void;
+  setSavedScenarios: (next: SavedScenario[]) => boolean;
   lastRequest: LastRequest | null;
   setLastRequest: (request: LastRequest | null) => void;
   lastRequestSource: RequestSource | null;
@@ -92,8 +92,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSavedScenarios = useCallback((next: SavedScenario[]) => {
+    try {
+      persistScenarios(next);
+    } catch {
+      return false;
+    }
     setSavedScenariosState(next);
-    persistScenarios(next);
+    return true;
   }, []);
 
   const value: AppContextValue = {

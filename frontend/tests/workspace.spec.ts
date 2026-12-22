@@ -72,6 +72,18 @@ test("upload shows zero matches and sends filters", async ({ page }) => {
   await page.locator("button[type=submit]").click();
   await expect(page.getByRole("status")).toContainText("No combinations");
   expect(body).toContain('name="requiredIds"');
+  await page.locator("#workspace-actions h2 button").click();
+  await page.locator("#workspace-actions").getByText("Save scenario").click();
+  const modal = page.getByRole("dialog");
+  await modal.getByRole("textbox").fill("Upload review");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new Error("storage full"); };
+  });
+  await modal.getByRole("button", { name: "Save scenario" }).click();
+  await expect(modal.getByRole("alert")).toContainText("Couldn’t save");
+  await expect(modal.getByRole("textbox")).toHaveValue("Upload review");
+  await modal.getByText("Cancel").click();
+  await expect(page.locator("#workspace-scenarios h2")).toContainText("0");
 });
 
 test("saved scenario opens from Home and restores the manual form", async ({ page }) => {
@@ -79,8 +91,20 @@ test("saved scenario opens from Home and restores the manual form", async ({ pag
     json: { combinations: [["A"]], combinationCount: 1, invoiceAmounts: { A: 25 } },
   }));
   await manual(page);
-  page.once("dialog", dialog => dialog.accept("January payment"));
-  await page.getByRole("button", { name: "Save scenario" }).click();
+  const save = page.getByRole("button", { name: "Save scenario" });
+  await save.click();
+  const modal = page.getByRole("dialog");
+  const input = modal.getByRole("textbox");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("Scenario 1");
+  await input.fill("   ");
+  await expect(modal.getByRole("button", { name: "Save scenario" })).toBeDisabled();
+  await input.press("Escape");
+  await expect(save).toBeFocused();
+  await save.click();
+  await input.fill("January payment");
+  await input.press("Enter");
+  await expect(page.getByText("Saved “January payment” in this browser.")).toBeVisible();
   await page.goto("/");
   await page.getByRole("link", { name: "Saved scenarios" }).click();
   await expect(page.getByText("January payment")).toBeVisible();

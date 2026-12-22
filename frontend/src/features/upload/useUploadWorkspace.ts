@@ -6,22 +6,15 @@ import { useState } from "react";
 import { API_BASE_URL } from "@/config";
 import { exportCombinationsCsv } from "@/features/workspace/exportUtils";
 import { findUploadCombinations } from "@/services/combinations";
-import {
-  createSavedScenario,
-  promptScenarioName,
-} from "@/features/workspace/scenarioUtils";
 import type {
   LastRequest,
   RequestSource,
-  SavedScenario,
   Translation,
 } from "@/types";
 import { normaliseInvoiceAmounts, parseRequiredIds } from "@/utils/finance";
 
 type UseUploadWorkspaceArgs = {
   translations: Translation;
-  savedScenarios: SavedScenario[];
-  setSavedScenarios: (next: SavedScenario[]) => void;
   lastRequest: LastRequest | null;
   setLastRequest: (request: LastRequest | null) => void;
   lastRequestSource: RequestSource | null;
@@ -30,8 +23,6 @@ type UseUploadWorkspaceArgs = {
 
 export function useUploadWorkspace({
   translations,
-  savedScenarios,
-  setSavedScenarios,
   lastRequest,
   setLastRequest,
   lastRequestSource,
@@ -186,28 +177,6 @@ export function useUploadWorkspace({
     setIsExporting(false);
   };
 
-  const handleSaveScenario = () => {
-    if (!lastRequest) {
-      setExcelError(text.errors.runSearchBeforeSave);
-      return;
-    }
-
-    setExcelError(null);
-    const name = promptScenarioName(
-      text.saved.prompt,
-      text.saved.defaultNamePrefix,
-      savedScenarios.length
-    );
-    if (!name) {
-      return;
-    }
-
-    setSavedScenarios([
-      ...savedScenarios,
-      createSavedScenario(name, lastRequest),
-    ]);
-  };
-
   const canExport =
     Boolean(lastRequest) && results.length > 0 && lastRequestSource === "excel" && !isExporting;
   const canSaveScenario = Boolean(lastRequest) && lastRequestSource === "excel" && combinationCount !== null;
@@ -236,6 +205,5 @@ export function useUploadWorkspace({
     handleExcelFileChange,
     handleExcelSubmit,
     handleExport,
-    handleSaveScenario,
   };
 }

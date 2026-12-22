@@ -1,98 +1,52 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CheckCircle2, Trash2 } from "lucide-react";
+import { useAppContext } from "@/context/AppContext";
+import { formatAmount } from "@/utils/finance";
 import type { SavedScenario } from "@/types";
 
-type ScenarioCardText = {
-  cardSummarySingle: string;
-  cardSummaryPlural: string;
-  requiresPrefix: string;
-  load: string;
-  delete: string;
-};
-
-type ScenarioCardProps = {
+type Props = {
   scenario: SavedScenario;
-  amountText: string;
-  text: ScenarioCardText;
-  isActive?: boolean;
-  isArabic?: boolean;
+  active: boolean;
   onLoad?: () => void;
-  onDelete?: () => void;
-  loadLinkTo?: string;
+  onDelete: () => void;
 };
 
-export function ScenarioCard({
-  scenario,
-  amountText,
-  text,
-  isActive = false,
-  isArabic = false,
-  onLoad,
-  onDelete,
-  loadLinkTo,
-}: ScenarioCardProps) {
+export function ScenarioCard({ scenario, active, onLoad, onDelete }: Props) {
+  const { translations: { saved, cancel } } = useAppContext();
+  const [confirm, setConfirm] = useState(false);
+  const summary = scenario.invoices.length === 1 ? saved.cardSummarySingle : saved.cardSummaryPlural;
+  const action = "inline-flex min-h-8 items-center rounded-lg px-2 text-xs font-semibold";
+  const loadStyle = action + " bg-blue-50 text-blue-800 hover:bg-blue-100";
   return (
-    <Card
-      className={
-        isActive
-          ? "border-blue-300 bg-slate-50 shadow-sm shadow-blue-100"
-          : "border-slate-200 bg-white shadow-sm"
-      }
-    >
-      <CardContent className="p-3">
-        <div
-          className={`flex flex-col gap-2 ${isArabic ? "text-right" : "text-left"} [overflow-wrap:anywhere]`}
-        >
-          <div>
-            <p className="text-sm font-semibold text-slate-900">{scenario.name}</p>
-            <p className="text-xs text-slate-600">
-              {(scenario.invoices.length === 1
-                ? text.cardSummarySingle
-                : text.cardSummaryPlural
-              )
-                .replace("{{amount}}", amountText)
-                .replace("{{count}}", String(scenario.invoices.length))}
-            </p>
-            {isActive && (
-              <Badge variant="secondary" className="mt-2">
-                {text.load}
-              </Badge>
-            )}
-          </div>
-
-          <div className={`flex flex-wrap gap-2 ${isArabic ? "justify-end" : "justify-start"}`}>
-            {loadLinkTo ? (
-              <Button asChild type="button" variant="outline" size="sm">
-                <Link to={loadLinkTo}>{text.load}</Link>
-              </Button>
-            ) : (
-              <Button type="button" variant="outline" size="sm" onClick={onLoad}>
-                {text.load}
-              </Button>
-            )}
-            {onDelete && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-600"
-                onClick={onDelete}
-              >
-                {text.delete}
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {(scenario.requiredInvoiceIds ?? []).length > 0 && (
-          <p className={`mt-3 text-xs text-slate-600 ${isArabic ? "text-right" : "text-left"}`}>
-            {text.requiresPrefix}
-            {scenario.requiredInvoiceIds.join(", ")}
-          </p>
+    <li className="space-y-1 px-1 py-3 first:pt-1 last:pb-0">
+      <p className="font-semibold text-slate-950">
+        {active && <CheckCircle2 className="me-1 inline size-4 text-emerald-700" aria-label={saved.active} />}
+        {scenario.name}
+      </p>
+      <p className="text-xs leading-5 text-slate-600">
+        {summary.replace("{{amount}}", formatAmount(scenario.target)).replace("{{count}}", String(scenario.invoices.length))}
+      </p>
+      {scenario.requiredInvoiceIds.length > 0 && (
+        <p className="text-xs text-slate-600">{saved.requiresPrefix}{scenario.requiredInvoiceIds.join(", ")}</p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-1 pt-1">
+        {confirm ? (
+          <>
+            <button type="button" className={action + " bg-red-700 text-white"} onClick={onDelete}>{saved.delete}</button>
+            <button type="button" className={action + " text-slate-700"} onClick={() => setConfirm(false)}>{cancel}</button>
+          </>
+        ) : (
+          <>
+            {onLoad ? <button className={loadStyle} type="button" onClick={onLoad}>{saved.load}</button> :
+              <Link className={loadStyle} to="/manual#workspace-primary" state={{ scenarioId: scenario.id }}>{saved.load}</Link>}
+            <button type="button" className={action + " text-slate-600 hover:bg-red-50 hover:text-red-700"}
+              aria-label={saved.delete + " " + scenario.name} onClick={() => setConfirm(true)}>
+              <Trash2 size={15} aria-hidden />
+            </button>
+          </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </li>
   );
 }

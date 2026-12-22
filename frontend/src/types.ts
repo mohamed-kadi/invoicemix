@@ -27,13 +27,13 @@ export type Translation = {
   };
   languages: Record<Language, string>;
   header: {
-    category: string;
     tagline: string;
     highlight: string;
     description: string;
     manual: string;
     upload: string;
     free: string;
+    noAccount: string;
     sample: string;
     next: string;
     payment: string;
@@ -45,6 +45,7 @@ export type Translation = {
     homeLinkAria: string;
   };
   sidebar: {
+    tools: string;
     lastRunTitle: string;
     lastRunEmpty: string;
     targetLabel: string;
@@ -112,11 +113,16 @@ export type Translation = {
     exporting: string;
   };
   saved: {
+    active: string;
     title: string;
     countLabelSingle: string;
     countLabelPlural: string;
     defaultNamePrefix: string;
     prompt: string;
+    local: string;
+    failed: string;
+    success: string;
+    close: string;
     load: string;
     delete: string;
     requiresPrefix: string;

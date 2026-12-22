@@ -3,10 +3,6 @@ import { useState } from "react";
 import { API_BASE_URL } from "@/config";
 import { exportCombinationsCsv } from "@/features/workspace/exportUtils";
 import { findManualCombinations } from "@/services/combinations";
-import {
-  createSavedScenario,
-  promptScenarioName,
-} from "@/features/workspace/scenarioUtils";
 import type {
   InvoiceFormEntry,
   LastRequest,
@@ -203,28 +199,6 @@ export function useManualWorkspace({
     }
   };
 
-  const handleSaveScenario = () => {
-    if (!lastRequest) {
-      setManualError(text.errors.runSearchBeforeSave);
-      return;
-    }
-
-    setManualError(null);
-    const name = promptScenarioName(
-      text.saved.prompt,
-      text.saved.defaultNamePrefix,
-      savedScenarios.length
-    );
-    if (!name) {
-      return;
-    }
-
-    setSavedScenarios([
-      ...savedScenarios,
-      createSavedScenario(name, lastRequest),
-    ]);
-  };
-
   const handleLoadScenario = async (scenario: SavedScenario) => {
     setManualTarget(scenario.target);
     setTolerance(scenario.tolerance ?? "");
@@ -364,7 +338,6 @@ export function useManualWorkspace({
     addInvoiceField,
     removeInvoiceField,
     handleManualSubmit,
-    handleSaveScenario,
     handleLoadScenario,
     handleDeleteScenario,
     handleExport,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAppContext } from "@/context/AppContext";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+import { Layers } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatAmount, sumAmounts } from "@/utils/finance";
@@ -68,8 +68,8 @@ export function ResultsPanel({
       id="workspace-results"
       className="space-y-0 overflow-hidden border-slate-200 bg-white shadow-none backdrop-blur-none [background-clip:padding-box]"
     >
-      <CardHeader className="space-y-2">
-        <CardTitle id="results-title">{text.title}</CardTitle>
+      <CardHeader className="space-y-2 p-4 sm:p-5">
+        <CardTitle id="results-title" tabIndex={-1}>{text.title}</CardTitle>
         <p role="status" className="text-sm text-slate-600">
           {loading ? translations.searching : cancelled ? translations.cancelled : introMessage}
         </p>
@@ -79,7 +79,7 @@ export function ResultsPanel({
           </p>
         )}
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
         {combinationCount !== null && <div className="grid grid-cols-2 gap-2">
           <Button
             type="button"
@@ -101,41 +101,41 @@ export function ResultsPanel({
         </div>}
 
         <div className="space-y-3">
-          {results.length > 0 &&
-            results.slice(0, visible).map((combination, index) => (
-              <Card
-                key={index}
-                className="rounded-2xl border-slate-200 bg-gradient-to-br from-white via-white to-slate-50 shadow-sm"
-              >
-                <CardContent className="p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge className="tracking-[0.18em]">
-                      {`${text.combinationLabelPrefix} ${index + 1}`}
-                    </Badge>
-                    <Badge variant="secondary" className="max-w-full break-all normal-case tracking-normal">
-                      {text.totalLabel}{" "}
-                      {formatAmount(
-                        sumAmounts(combination.map(id => invoiceAmountsById[id]))
-                      )}
-                    </Badge>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {combination.map((invoiceId, itemIndex) => (
-                      <Badge
-                        key={`${index}-${itemIndex}-${invoiceId}`}
-                        variant="secondary"
-                        className="max-w-full flex-wrap gap-1.5 break-all border-blue-100 bg-blue-50 px-2.5 py-1 normal-case tracking-normal text-blue-700"
-                      >
-                        <span className="break-all font-semibold">{invoiceId}</span>
-                        <span className="text-[11px] text-blue-700/80">
-                          {formatAmount(invoiceAmountsById[invoiceId])}
-                        </span>
-                      </Badge>
+          {results.slice(0, visible).map((combination, index) => {
+            const heading = `combination-${index + 1}`;
+            const total = sumAmounts(combination.map(id => invoiceAmountsById[id]));
+            return (
+              <article key={heading} aria-labelledby={heading}
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white [overflow-wrap:anywhere]">
+                <h3 id={heading} className="flex items-center gap-2 border-b border-blue-100 bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-900">
+                  <Layers aria-hidden className="size-4 shrink-0 text-blue-700" />
+                  {text.combinationLabelPrefix} {index + 1}
+                </h3>
+                <table aria-labelledby={heading} className="w-full table-fixed text-sm tabular-nums">
+                  <thead className="text-xs font-medium text-slate-600">
+                    <tr>
+                      <th scope="col" className="ps-3 pe-1 pt-3 pb-1 text-start font-medium">{translations.idColumn}</th>
+                      <th scope="col" className="ps-1 pe-3 pt-3 pb-1 text-end font-medium">{translations.amountColumn}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {combination.map(id => (
+                      <tr key={id}>
+                        <th scope="row" className="ps-3 pe-1 py-2 text-start font-normal text-slate-700"><bdi>{id}</bdi></th>
+                        <td className="ps-1 pe-3 py-2 text-end font-medium text-slate-950"><bdi>{formatAmount(invoiceAmountsById[id])}</bdi></td>
+                      </tr>
                     ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </tbody>
+                  <tfoot className="border-t border-slate-200 bg-slate-50">
+                    <tr>
+                      <th scope="row" className="ps-3 pe-1 py-2.5 text-start font-semibold text-slate-800">{text.totalLabel}</th>
+                      <td className="ps-1 pe-3 py-2.5 text-end font-bold text-emerald-800"><bdi>{formatAmount(total)}</bdi></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </article>
+            );
+          })}
 
           {results.length > visible && (
             <Button variant="outline" onClick={() => setVisible(visible + 25)}>

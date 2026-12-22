@@ -257,9 +257,13 @@ For a quick check, enter a target of 150 and three invoices worth 70, 80 and 50 
 
 For a payment of 150.00, a tolerance of 0.05 includes 149.95 through 150.05, including both endpoints. Blank or zero means exact. The tolerance is an absolute amount in the same currency. Results retain search order. Saved scenarios retain the tolerance. CSV export reapplies it and lists the actual totals.
 
-Both forms support minimum and maximum invoice counts and comma-separated required IDs. Results appear in groups of 25. **Show more** reveals additional matches. **Export CSV** reruns the last successful request and exports all matches, including those outside the visible group. On smaller screens the results and workspace tools follow the form.
+Both forms support minimum and maximum invoice counts and comma-separated required IDs. Each numbered combination lists invoice IDs and amounts in separate columns, with the actual total beneath them. Results appear in groups of 25. **Show more** reveals additional matches. **Export CSV** reruns the last successful request and exports all matches, including those outside the visible group. On smaller screens the results and workspace tools follow the form.
 
 **Cancel** aborts the browser request and keeps your inputs. Navigating away also aborts the request. The server may continue processing until completion or its work limit.
+
+### Workspace tools
+
+Manual and Upload share four expandable sections. **Summary** shows the last search in that workspace, including tolerance and required IDs. **Actions** switches input methods and offers Save and Export when available. **Saved scenarios** lists searches stored in this browser. Loading one from Upload opens it in Manual and runs it against the API. Choose **Save scenario** to review the target and invoice count, then enter a name. Enter saves and Escape cancels. A confirmation appears after the browser stores the scenario. Deletion requires confirmation. **Shortcuts** moves focus to the form, results or saved searches. On smaller screens the tools follow the results.
 
 ### Manual Entry
 
