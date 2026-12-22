@@ -83,6 +83,10 @@ There are no accounts or access controls. Choosing a file immediately sends it t
 
 **Save scenario** stores the last completed search inputs, including invoice IDs and amounts, in this browser profile under `invoice-mix-scenarios`. Anyone using that profile can reopen them. Delete individual scenarios in Manual or clear site data to remove them all. Loading a scenario runs the search again. On startup the app removes the previous demo's local user and session records when storage is accessible.
 
+### Account previews
+
+The homepage and `/plans` compare Guest, Free and Pro. Only Guest works today. The `/sign-in` and `/sign-up` screens preview the design with disabled fields. Switching to Pro changes the preview only. No credentials, payments or account data are collected. No account is needed to search or export.
+
 ## Live Demo
 
 Try InvoiceMix in the browser:
@@ -208,7 +212,9 @@ The frontend dev server usually starts at:
 http://localhost:5173
 ```
 
-If the backend runs somewhere else, create `frontend/.env`:
+If port 8080 is occupied, run `PORT=8197 ./mvnw spring-boot:run` in the backend directory and set `VITE_API_BASE_URL=http://localhost:8197` in the ignored `frontend/.env.local`. Restart Vite or rebuild before using the preview. Keep the public backend URL in Netlify’s build environment.
+
+For a different backend, set the URL in `frontend/.env.local`:
 
 ```txt
 VITE_API_BASE_URL=http://localhost:8080
@@ -225,6 +231,8 @@ npm test
 ```
 
 Playwright serves the built `dist` directory on port 4189. Rebuild after edits. The default suite checks keyboard navigation and runs axe-core WCAG 2.0/2.1 A and AA rules on all five pages. It stubs search responses and skips the two live tests. Automated checks cover selected page states. Manual screen reader and device testing remain necessary. To use installed Chrome on macOS or Linux, run `PW_CHANNEL=chrome npm test` instead of installing Chromium and running the last command.
+
+The frontend CI job uses Ubuntu 24.04 with Node 22 and Playwright 1.60.0 from the npm lockfile. Check the browser dependency support for the runner image before changing either version.
 
 ### Live browser tests
 
@@ -243,7 +251,7 @@ The live tests use synthetic invoice data. They exercise manual entry, exact and
 
 ### Home
 
-Choose **Manual** or **Upload**. The top bar keeps both workflows and the language selector available on every page. Tips and About are in the footer.
+The homepage demonstrates how one payment can match several invoices. Select **Next example** to cycle through three sample USD payments. The example runs in the browser without sending any invoice data. Choose **Enter invoices** or **Upload a spreadsheet** to start a real search. The top bar keeps both workflows and the language selector available on every page. Tips and About are in the footer.
 
 For a quick check, enter a target of 150 and three invoices worth 70, 80 and 50 with distinct IDs. The only match is 70 + 80. Open **Optional filters** and require the ID of the 50 invoice to see a completed search with zero matches.
 

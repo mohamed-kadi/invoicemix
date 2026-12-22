@@ -10,7 +10,6 @@ export type Translation = {
   previewing: string;
   skip: string;
   guest: string;
-  start: string;
   cancel: string;
   filters: string;
   more: string;
@@ -28,10 +27,21 @@ export type Translation = {
   };
   languages: Record<Language, string>;
   header: {
+    category: string;
     tagline: string;
+    highlight: string;
     description: string;
-    uploadHint: string;
-    manualHint: string;
+    manual: string;
+    upload: string;
+    free: string;
+    sample: string;
+    next: string;
+    payment: string;
+    included: string;
+    excluded: string;
+    match: string;
+    how: string;
+    steps: [[string, string], [string, string], [string, string]];
     homeLinkAria: string;
   };
   sidebar: {

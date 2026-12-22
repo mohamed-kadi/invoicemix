@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/manual", "/upload", "/tips", "/about"]) {
+for (const path of ["/", "/manual", "/upload", "/tips", "/about", "/plans", "/sign-in", "/sign-up"]) {
   test("accessibility on " + path, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('footer a[href="/"] img')).toBeVisible();

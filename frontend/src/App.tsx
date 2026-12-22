@@ -1,3 +1,5 @@
+import { AccountPreview } from "@/features/accounts/AccountPreview";
+import { Plans } from "@/features/accounts/Plans";
 import { useLayoutEffect, useRef } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Footer } from "@/components/layout/Footer";
@@ -42,6 +44,9 @@ function RoutedApp() {
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/plans" element={<Plans standalone />} />
+          <Route path="/sign-in" element={<AccountPreview />} />
+          <Route path="/sign-up" element={<AccountPreview signup />} />
           <Route path="/manual" element={<ManualPage />} />
           <Route path="/upload" element={<UploadPage />} />
           <Route path="/about" element={<AboutPage />} />
